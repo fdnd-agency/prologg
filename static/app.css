@@ -259,3 +259,160 @@ button {
 .container {
     max-width: var(--max-width);
 }
+
+
+/* Cyberpunk mode: active for 1.5s while the language toggles (see Languagetoggle.svelte) */
+body.cyberpunk {
+    --neon: #39ff14;
+
+    *,
+    *::before,
+    *::after {
+        color: var(--neon) !important;
+        background-color: black !important;
+        background-image: none !important;
+        border-color: var(--neon) !important;
+        outline: 1px solid var(--neon);
+        box-shadow: none !important;
+        text-shadow: 0 0 4px var(--neon), 0 0 10px var(--neon);
+        font-family: 'IBM Plex Mono', monospace !important;
+    }
+
+    svg,
+    svg * {
+        fill: var(--neon) !important;
+        stroke: var(--neon) !important;
+    }
+
+    img {
+        filter: grayscale(1) brightness(0.8) sepia(1) hue-rotate(60deg) saturate(6);
+    }
+}
+
+/* Glitchy jitter on headings while in cyberpunk mode */
+@media (prefers-reduced-motion: no-preference) {
+    body.cyberpunk :is(h1, h2, h3) {
+        animation: cyber-jitter 0.4s steps(2) infinite;
+    }
+}
+
+@keyframes cyber-jitter {
+    0%   { translate: 0 0;    skew: 0deg; }
+    20%  { translate: -3px 1px; skew: -8deg; }
+    40%  { translate: 2px -1px; skew: 4deg; }
+    60%  { translate: 4px 0;  skew: 0deg; clip-path: inset(20% 0 40% 0); }
+    80%  { translate: -2px 2px; skew: 6deg; }
+    100% { translate: 0 0;    skew: 0deg; }
+}
+
+/* Moving overlay (see src/lib/cyberfx.js). It's appended to <html>, not <body>,
+   so the body.cyberpunk rules above don't apply to it. */
+.cyber-fx {
+    --neon: #39ff14;
+    --neon-2: #ff2bd6;
+
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    overflow: hidden;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--neon);
+    text-shadow: 0 0 4px var(--neon), 0 0 12px var(--neon);
+
+    /* rolling scanlines */
+    &::before {
+        content: "";
+        position: absolute;
+        inset: -4px 0 0;
+        background: repeating-linear-gradient(
+            to bottom,
+            transparent 0 2px,
+            rgb(57 255 20 / 0.12) 2px 4px
+        );
+        animation: cyber-scanlines 0.3s linear infinite;
+    }
+}
+
+/* box drawn over a visible element; the runner travels around its edge
+   (like the snail in the "sanne" theme) */
+.cyber-fx__track {
+    position: absolute;
+    outline: 1px dashed rgb(57 255 20 / 0.5);
+}
+
+.cyber-fx__runner {
+    position: absolute;
+    translate: -50% -50%;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: var(--neon-2);
+    text-shadow: 0 0 6px var(--neon-2), 0 0 16px var(--neon-2);
+    animation: cyber-run 1.2s linear infinite;
+}
+
+/* falling glyph that squashes and bounces at the bottom
+   (like the cupcakes / mushrooms in the "sanne" theme) */
+.cyber-fx__drop {
+    position: absolute;
+    top: 0;
+    transform-origin: bottom;
+    animation: cyber-drop 1.2s cubic-bezier(0.55, 0, 1, 0.45) infinite;
+}
+
+@keyframes cyber-scanlines {
+    to { translate: 0 4px; }
+}
+
+@keyframes cyber-run {
+    0%, 100% { left: 0;    top: 0; }
+    25%      { left: 100%; top: 0; }
+    50%      { left: 100%; top: 100%; }
+    75%      { left: 0;    top: 100%; }
+}
+
+@keyframes cyber-drop {
+    0%   { translate: 0 -3rem;            scale: 1;        opacity: 0; }
+    10%  { opacity: 1; }
+    70%  { translate: 0 calc(100dvh - 1em); scale: 0.8 1.3; }
+    78%  { translate: 0 calc(100dvh - 1em); scale: 1.6 0.4; }
+    88%  { translate: 0 calc(100dvh - 4em); scale: 0.9 1.1; }
+    100% { translate: 0 calc(100dvh - 1em); scale: 1;      opacity: 0; }
+}
+
+/* hacker rain: falling columns of Japanese characters (see cyberfx.js) */
+.cyber-fx__column {
+    --rain-color: #b026ff;
+
+    position: absolute;
+    top: 0;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', monospace;
+    line-height: 1;
+    letter-spacing: 0.15em;
+    color: var(--rain-color);
+    text-shadow: 0 0 4px var(--rain-color), 0 0 10px var(--rain-color);
+    /* fading tail at the top, bright head at the bottom */
+    mask-image: linear-gradient(to bottom, transparent, black 70%);
+    animation: cyber-rain 1.4s linear infinite;
+
+    /* brighter "head" character */
+    &::after {
+        content: "";
+        position: absolute;
+        bottom: -0.2em;
+        left: 50%;
+        width: 0.9em;
+        height: 0.9em;
+        translate: -50% 0;
+        border-radius: 50%;
+        background: radial-gradient(white, transparent 70%);
+        opacity: 0.7;
+    }
+}
+
+@keyframes cyber-rain {
+    from { translate: 0 -100%; }
+    to   { translate: 0 100dvh; }
+}

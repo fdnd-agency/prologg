@@ -4,6 +4,8 @@
 
     import { onMount } from "svelte";
     import { lang } from "$lib/lang.svelte.js";
+    import { scrambleText } from "$lib/scramble.js";
+    import { startCyberFx } from "$lib/cyberfx.js";
 
     // restore saved choice after hydration (avoids a prerender mismatch)
     onMount(() => {
@@ -16,6 +18,32 @@
         localStorage.setItem("lang", lang.current);
         document.documentElement.lang = lang.current;
     });
+
+    let busy = $state(false);
+
+    async function toggleLanguage(e) {
+        const next = e.currentTarget.checked ? "en" : "nl";
+
+        // no glitch effect for people who prefer reduced motion
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            lang.current = next;
+            return;
+        }
+
+        busy = true;
+        document.body.classList.add("cyberpunk");
+        document.body.setAttribute("aria-busy", "true");
+
+        const stopCyberFx = startCyberFx();
+
+        await scrambleText(document.body, 1500);
+
+        stopCyberFx();
+        document.body.classList.remove("cyberpunk");
+        document.body.removeAttribute("aria-busy");
+        lang.current = next;
+        busy = false;
+    }
 </script>
 
 <label for="Language-toggle" class="visually-hidden">Switch language</label>
@@ -23,7 +51,8 @@
     id="Language-toggle"
     type="checkbox"
     checked={lang.current === "en"}
-    onchange={(e) => (lang.current = e.currentTarget.checked ? "en" : "nl")}
+    disabled={busy}
+    onchange={toggleLanguage}
 />
 
 <style>
