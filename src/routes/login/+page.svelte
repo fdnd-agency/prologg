@@ -56,35 +56,61 @@
             gap: var(--space-xs);
             margin-top: var(--space-md);
 
+            &:valid {
+                input {
+                    background-color: #cadfd5;
+                    border-bottom: none;
+                    border-radius: 16px;
+                    transition: all 0.3s ease;
+                }
+
+                button {
+                    color: var(--text-color-secondary);
+                    background-color: var(--color-background-button);
+                    transition: all 0.3s ease;
+                }
+            }
+
             input {
                 text-align: center;
                 font-size: 1.5rem;
                 background-color: transparent;
                 border: transparent;
                 border-bottom: var(--border-usp);
+                padding-block: var(--space-xs);
 
                 margin-block: var(--space-md);
+                transition: all 0.3s ease;
+
+                &:focus {
+                    outline: none;
+                }
             }
 
             button {
-                text-decoration: none;
                 border-radius: 12px;
                 padding: 16px 32px;
                 display: flex;
                 width: max-content;
                 gap: 8px;
                 font-size: 1.1rem;
-                transition: all 0.2s ease;
                 border: transparent;
+                cursor: pointer;
 
-                color: var(--text-color-secondary);
-                background-color: var(--color-background-button);
+                color: black;
+                background-color: rgb(180, 180, 180);
+
+                transition: all 0.3s ease;
 
                 @media (any-pointer: fine) {
                     &:hover {
                         scale: 1.03;
-                        transition: all 0.2s ease;
+                        transition: all 0.3s ease;
                     }
+                }
+                &:focus-visible {
+                    outline: 5px solid yellow;
+                    outline-offset: 3px;
                 }
             }
         }
