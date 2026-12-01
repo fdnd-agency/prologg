@@ -56,6 +56,7 @@
     --background-color-primary: hsl(212 76% 95%);
     --background-color-secondary: hsl(225 100% 99%);
     --color-background-accent: var(--color-navy-darkest);
+    --color-background-valid-input: var(--color-green-light);
     --color-background-dark: hsl(0 0% 0%);
     --color-background-card: var(--white);
     --color-background-card-alt: var(--background-color-primary);
@@ -137,6 +138,11 @@ h4,
 h5,
 h6 {
     font-family: var(--font-heading);
+}
+
+h1 {
+    color: light-dark(var(--text-color-primary),
+            var(--color-text-secondary));
 }
 
 h2 {
