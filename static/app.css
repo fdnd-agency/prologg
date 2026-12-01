@@ -1,0 +1,153 @@
+*,
+*::after,
+*::before {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter-VariableFont_opsz,wght.ttf') format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('/fonts/InstrumentSans-VariableFont_wdth,wght.ttf') format('truetype');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono';
+    src: url(/fonts/IBMPlexMono-Regular.woff2);
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono';
+    src: url(/fonts/IBMPlexMono-Bold.woff2);
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light dark;
+
+    /* Colors (niet direct gebruiken in componenten) */
+    --color-navy-darkest: hsl(212 76% 5%);
+    --color-navy-dark: hsl(212 76% 10%);
+    --color-blue-light: hsl(213 78% 79%);
+    --color-blue-lightest: hsl(213 80% 94%);
+    --color-coral: hsl(9 100% 73%);
+    --color-terracotta: hsl(6 61% 41%);
+    --color-green: hsl(156 10% 30%);
+    --color-green-light: hsl(156 10% 75%);
+    --white: #fff;
+
+    /* Background colors */
+    --background-color-primary: hsl(212 76% 95%);
+    --background-color-secondary: hsl(225 100% 99%);
+    --color-background-accent: var(--color-navy-darkest);
+    --color-background-valid-input: var(--color-green-light);
+    --color-background-dark: hsl(0 0% 0%);
+    --color-background-card: var(--white);
+    --color-background-card-alt: var(--background-color-primary);
+    --color-background-button: var(--color-green);
+    --color-background-button-alt: var(--background-color-primary);
+    --color-background-button-light: var(--white);
+
+    --text-color-primary: var(--color-navy-darkest);
+    --text-color-secondary: hsl(225 100% 98%);
+    --text-color-accent: hsl(240 6% 29%);
+    --text-color-button: var(--color-navy-darkest);
+    --text-color-big: var(--color-navy-darkest);
+
+    --card-text: var(--text-color-primary);
+    --alert-color: var(--color-terracotta);
+
+    /* FONTS */
+    --font-heading: 'Instrument Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+    /* FONT SIZES */
+    --font-size-body: 1rem;
+
+    --filter-shadow-card: drop-shadow(0px 0px 15px #d2d2d29f);
+    --border-usp: 1px solid color-mix(in srgb, var(--text-color-primary) 25%, transparent);
+
+    --max-width: 1200px;
+
+    /* SPACINGS */
+    --space-xxl: 4rem;
+    --space-xl: 2rem;
+    --space-lg: 1.5rem;
+    --space-md: 1rem;
+    --space-sm: 0.5rem;
+    --space-xs: 0.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background-color-primary: var(--color-navy-dark);
+        --background-color-secondary: var(--color-navy-darkest);
+        --color-background-accent: var(--color-blue-light);
+        --color-background-card: var(--color-navy-darkest);
+        --color-background-card-alt: var(--color-navy-dark);
+        --color-background-button: var(--color-green-light);
+        --color-background-button-alt: var(--white);
+
+        --text-color-secondary: var(--color-navy-darkest);
+        --text-color-accent: var(--color-blue-lightest);
+        --text-color-big: var(--color-blue-lightest);
+        --color-text-primary: var(--white);
+        --color-text-secondary: var(--color-blue-lightest);
+        --alert-color: var(--color-coral);
+
+        --filter-shadow-card: drop-shadow(0px 0px 15px #2020209f);
+        --border-usp: 1px solid color-mix(in srgb, var(--white) 25%, transparent);
+
+        img {
+            opacity: 80%;
+        }
+    }
+}
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--background-color-primary);
+    color: var(--color-text-primary);
+}
+
+main {
+    display: grid;
+    overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-heading);
+}
+
+h1 {
+    color: light-dark(var(--text-color-primary),
+            var(--color-text-secondary));
+}
+
+h2 {
+    margin-block: 0.5rem;
+    font-size: clamp(1.5rem, 1.2955rem + 0.9091vw, 2rem);
+    line-height: 0.95;
+    color: var(--color-text-primary);
+}
