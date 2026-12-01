@@ -4,8 +4,8 @@ export const actions = {
     default: async ({ request, cookies }) => {
         const data = await request.formData();
 
-        // Plain input sends one "number" field; the 16 boxes send 16 "digit" fields
-        const number = String(data.get('number') ?? data.getAll('digit').join(''));
+        // The input shows "1234 5678 ..." for readability; strip all whitespace before validating
+        const number = String(data.get('number') ?? '').replace(/\s/g, '');
 
         if (!/^\d{16}$/.test(number)) {
             return fail(400, { error: 'Please enter exactly 16 digits.', number });
