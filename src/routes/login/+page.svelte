@@ -3,6 +3,11 @@
 
     let { form } = $props();
 
+    let hasJS = $state(false);
+    $effect(() => {
+        hasJS = true;
+    });
+
     function formatNumber(value) {
         const digits = value.replace(/\D/g, "").slice(0, 16);
         return (digits.match(/.{1,4}/g) ?? []).join(" ");
@@ -24,7 +29,7 @@
             value={form?.number ?? ""}
             oninput={handleInput}
             inputmode="numeric"
-            maxlength="19"
+            maxlength={hasJS ? 19 : 16}
             pattern={"[0-9]{4}( ?[0-9]{4}){3}"}
             title="Exactly 16 digits"
             autocomplete="off"
