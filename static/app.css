@@ -6,10 +6,6 @@
     box-sizing: border-box;
 }
 
-* {
-    /* background-color: #2acc6345; */
-}
-
 @font-face {
     font-family: 'Inter';
     src: url('/fonts/Inter-VariableFont_opsz,wght.ttf') format("truetype");
@@ -60,6 +56,7 @@
     --background-color-primary: hsl(212 76% 95%);
     --background-color-secondary: hsl(225 100% 99%);
     --color-background-accent: var(--color-navy-darkest);
+    --color-background-valid-input: var(--color-green-light);
     --color-background-dark: hsl(0 0% 0%);
     --color-background-card: var(--white);
     --color-background-card-alt: var(--background-color-primary);
@@ -143,119 +140,14 @@ h6 {
     font-family: var(--font-heading);
 }
 
+h1 {
+    color: light-dark(var(--text-color-primary),
+            var(--color-text-secondary));
+}
+
 h2 {
     margin-block: 0.5rem;
     font-size: clamp(1.5rem, 1.2955rem + 0.9091vw, 2rem);
     line-height: 0.95;
     color: var(--color-text-primary);
-}
-
-hgroup span {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05rem;
-    color: var(--alert-color);
-    font-weight: 500;
-}
-
-section {
-    padding: var(--space-lg) var(--space-md);
-}
-
-button {
-    border: none;
-    background-color: transparent;
-    cursor: pointer;
-}
-
-@keyframes land {
-    from {
-        opacity: 0;
-        transform: translateY(1.5rem);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-[id] {
-    scroll-margin-top: 5rem;
-
-    &:nth-of-type(2) {
-        scroll-margin-top: 6rem;
-
-        @media (width >=768px) {
-            scroll-margin-top: 25rem;
-        }
-    }
-}
-
-@media (width >=1024px) {
-    [id] {
-        scroll-margin-top: 8rem;
-    }
-
-    body:has(#mobilepopover:popover-open) main,
-    body:has(#mobilepopover:popover-open) footer {
-        visibility: visible;
-    }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    html {
-        scroll-behavior: smooth;
-    }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-
-    /* Animate the direct children of the :target section (URL hash), so the section background stays still. */
-    :target>* {
-        animation: land 700ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-        animation-delay: 250ms;
-    }
-
-    /* Stagger: each child starts 80ms later */
-    :target> :nth-child(2) {
-        animation-delay: 330ms;
-    }
-
-    :target> :nth-child(3) {
-        animation-delay: 410ms;
-    }
-
-    :target> :nth-child(4) {
-        animation-delay: 490ms;
-    }
-}
-
-@keyframes page-out {
-    to {
-        opacity: 0;
-        scale: 1;
-    }
-}
-
-@keyframes page-in {
-    from {
-        opacity: 0;
-        scale: 1.08;
-    }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    ::view-transition-old(root) {
-        animation: 200ms ease-in forwards page-out;
-    }
-
-    ::view-transition-new(root) {
-        animation: 300ms ease-out 200ms backwards page-in;
-    }
-}
-
-
-.container {
-    max-width: var(--max-width);
 }
