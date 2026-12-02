@@ -36,8 +36,16 @@
 
         const stopCyberFx = startCyberFx();
 
-        await scrambleText(document.body, 1500);
+        // Escape skips the rest of the animation
+        const skip = new AbortController();
+        const onKeydown = (event) => {
+            if (event.key === "Escape") skip.abort();
+        };
+        addEventListener("keydown", onKeydown);
 
+        await scrambleText(document.body, 6000, skip.signal);
+
+        removeEventListener("keydown", onKeydown);
         stopCyberFx();
         document.body.classList.remove("cyberpunk");
         document.body.removeAttribute("aria-busy");

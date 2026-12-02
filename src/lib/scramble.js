@@ -23,7 +23,8 @@ const randomChar = () => CHARS[Math.floor(Math.random() * CHARS.length)];
 // keep whitespace so words keep roughly the same shape
 const scrambleString = (str) => str.replace(/\S/g, randomChar);
 
-export function scrambleText(root = document.body, duration = 3000) {
+// Pass an AbortSignal as `signal` to end the scramble early (e.g. on Escape).
+export function scrambleText(root = document.body, duration = 3000, signal) {
     const nodes = getTextNodes(root).map((node) => ({ node, original: node.nodeValue }));
 
     return new Promise((resolve) => {
@@ -31,7 +32,7 @@ export function scrambleText(root = document.body, duration = 3000) {
         let lastTick = 0;
 
         function frame(now) {
-            if (now - start >= duration) {
+            if (now - start >= duration || signal?.aborted) {
                 // restore original text so Svelte's own bookkeeping stays in sync
                 for (const { node, original } of nodes) node.nodeValue = original;
                 resolve();

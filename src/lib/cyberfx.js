@@ -1,3 +1,6 @@
+import { createAsciiFace } from './asciiface.js';
+import { createPopupWindows } from './popupwindows.js';
+
 // Moving "cyberpunk" decorations shown while the language scramble runs.
 // Everything lives in one overlay appended to <html> (not <body>), so the
 // body.cyberpunk styles and the text scramble don't touch it.
@@ -21,6 +24,135 @@ const SIGN_WORDS = [
     '東京', 'ラーメン', '酒場', '居酒屋', '電脳', '夜', 'ネオン',
     '未来都市', 'カラオケ', '寿司', '翻訳中', '言語', '新宿', '営業中'
 ];
+
+// Binary wizard: a silhouette mask; every letter becomes a flickering 0 or 1.
+// H = hat, * = hat star, F = face (spaces inside are the eyes), B = beard,
+// R = robe, S = staff, O = orb. Spaces stay empty.
+const WIZARD = [
+    '                 H                   ',
+    '                HH                   ',
+    '               HHH             OOO   ',
+    '              HHHH            OOOOO  ',
+    '             HHHHHH           OOOOO  ',
+    '            HHH*HHH            OOO   ',
+    '           HHHHHHHHH            S    ',
+    '          HHHHHHHHHHH           S    ',
+    '         HHHHHHH*HHHHH          S    ',
+    '    HHHHHHHHHHHHHHHHHHHHHHH     S    ',
+    '      HHHHHHHHHHHHHHHHHHH       S    ',
+    '          FFFFFFFFFFF           S    ',
+    '          FF  FFF  FF           S    ',
+    '          FFFFFFFFFFF           S    ',
+    '         BBBBBBBBBBBBB        RRS    ',
+    '        RBBBBBBBBBBBBBR      RRRS    ',
+    '       RRBBBBBBBBBBBBBRR    RRR S    ',
+    '      RRRRBBBBBBBBBBBRRRRRRRRR  S    ',
+    '     RRRRRBBBBBBBBBBBRRRRRRR    S    ',
+    '     RRRRRRBBBBBBBBBRRRRRR      S    ',
+    '    RRRRRRRRBBBBBBBRRRRRRR      S    ',
+    '    RRRRRRRRRBBBBBRRRRRRRR      S    ',
+    '   RRRRRRRRRRRBBBRRRRRRRRRR     S    ',
+    '   RRRRRRRRRRRRBRRRRRRRRRRR     S    ',
+    '  RRRRRRRRRRRRRRRRRRRRRRRRRR    S    ',
+    '  RRRRRRRRRRRRRRRRRRRRRRRRRR    S    ',
+    ' RRRRRRRRRRRRRRRRRRRRRRRRRRRR   S    ',
+    ' RRRRRRRRRRRRRRRRRRRRRRRRRRRR   S    ',
+    'RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR  S    '
+];
+const WIZARD_PARTS = { H: 'hat', '*': 'star', F: 'face', B: 'beard', R: 'robe', S: 'staff', O: 'orb' };
+
+// the character drawn in one cell of the given part ('hat', 'robe', ...)
+function bitFor(part) {
+    // TODO(human)
+    return Math.random() < 0.5 ? '0' : '1';
+}
+
+const bits = (run) => Array.from({ length: run.length }, () => bitFor(run.part)).join('');
+
+// turns the mask into <pre> rows of spans, one span per run of the same part
+function buildWizard() {
+    const wizard = document.createElement('pre');
+    wizard.className = 'cyber-fx__wizard';
+    const runs = [];
+
+    for (const line of WIZARD) {
+        const row = document.createElement('span');
+        row.className = 'cyber-fx__wizard-row';
+
+        for (const [chunk] of line.matchAll(/(.)\1*/g)) {
+            const part = WIZARD_PARTS[chunk[0]];
+            if (!part) {
+                row.append(chunk); // empty space keeps its width
+                continue;
+            }
+            const span = document.createElement('span');
+            span.className = `cyber-fx__wizard--${part}`;
+            const run = { el: span, part, length: chunk.length };
+            span.textContent = bits(run);
+            row.append(span);
+            runs.push(run);
+        }
+
+        wizard.append(row, '\n');
+    }
+
+    return { wizard, runs };
+}
+
+// Repel: everything within REPEL_RADIUS px of the pointer is pushed outwards,
+// up to REPEL_FORCE px when it sits right under the cursor.
+const REPEL_TARGETS = 'h1, h2, h3, h4, p, img, svg, button, a, li, label, input';
+const REPEL_RADIUS = 260;
+const REPEL_FORCE = 240;
+const REPEL_EASE = 0.35; // how quickly elements glide to / back from their pushed spot
+
+function startRepel(getElements) {
+    const pointer = { x: null, y: null };
+    const offsets = new Map(); // element -> current {x, y} push
+    const onMove = (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+    };
+    addEventListener('pointermove', onMove, { passive: true });
+
+    let frame;
+    function tick() {
+        for (const el of getElements()) {
+            const offset = offsets.get(el) ?? { x: 0, y: 0 };
+            const rect = el.getBoundingClientRect();
+            // subtract our own push, so the element's resting spot is measured, not where we moved it
+            const cx = rect.left + rect.width / 2 - offset.x;
+            const cy = rect.top + rect.height / 2 - offset.y;
+
+            let targetX = 0;
+            let targetY = 0;
+            if (pointer.x !== null) {
+                const dx = cx - pointer.x;
+                const dy = cy - pointer.y;
+                const distance = Math.hypot(dx, dy) || 1;
+                if (distance < REPEL_RADIUS) {
+                    const push = (1 - distance / REPEL_RADIUS) * REPEL_FORCE;
+                    targetX = (dx / distance) * push;
+                    targetY = (dy / distance) * push;
+                }
+            }
+
+            offset.x += (targetX - offset.x) * REPEL_EASE;
+            offset.y += (targetY - offset.y) * REPEL_EASE;
+            offsets.set(el, offset);
+            // `transform` stacks on top of the `translate` the CSS animations use
+            el.style.transform = `translate(${offset.x}px, ${offset.y}px)`;
+        }
+        frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+
+    return function stopRepel() {
+        removeEventListener('pointermove', onMove);
+        cancelAnimationFrame(frame);
+        for (const el of offsets.keys()) el.style.removeProperty('transform');
+    };
+}
 
 function isInViewport(rect) {
     return (
@@ -89,6 +221,18 @@ export function startCyberFx() {
         columns.push(column);
     }
 
+    // 4. a turning 3D face made of symbols, behind the wizard
+    const face = createAsciiFace();
+    fx.append(face.element);
+
+    // 5. retro popup windows that keep popping up until the screen is full
+    const popups = createPopupWindows();
+    fx.append(popups.element);
+
+    // 6. the binary wizard, in the middle of everything
+    const { wizard, runs: wizardRuns } = buildWizard();
+    fx.append(wizard);
+
     document.documentElement.append(fx);
 
     // keep the glyphs flickering, like the scrambled text
@@ -101,10 +245,25 @@ export function startCyberFx() {
             chars[Math.floor(Math.random() * chars.length)] = randomKana();
             column.textContent = chars.join('');
         }
+        for (const run of wizardRuns) {
+            if (Math.random() < 0.6) run.el.textContent = bits(run);
+        }
     }, 80);
+
+    // 7. repel: page content + rain + wizard bits flee from the cursor.
+    // Only the innermost targets, so an <a> inside an <li> isn't pushed twice.
+    const pageItems = [...document.body.querySelectorAll(REPEL_TARGETS)].filter(
+        (el) => !el.querySelector(REPEL_TARGETS) && isInViewport(el.getBoundingClientRect())
+    );
+    const fxItems = [...drops, ...columns, ...wizardRuns.map((run) => run.el)];
+    const allItems = [...pageItems, ...fxItems];
+    const stopRepel = startRepel(() => allItems);
 
     return function stopCyberFx() {
         clearInterval(flicker);
+        face.stop();
+        popups.stop();
+        stopRepel();
         fx.remove();
     };
 }
