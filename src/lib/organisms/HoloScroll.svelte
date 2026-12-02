@@ -1,13 +1,17 @@
 <script>
 	/*
-	 * Creative spike #361 — Liquid holographic surreal scroll-driven animation
+	 * Creative spike #361 — Liquid holographic surreal scroll-driven animation (GSAP)
 	 *
-	 * Eén fullscreen WebGL fragment shader (raymarching) tekent vloeibaar holografisch chroom.
-	 * Scrollpositie (uP) stuurt de scènes:
+	 * Eén fullscreen WebGL fragment shader (raymarching, zie $lib/holo-shaders.js) tekent vloeibaar
+	 * holografisch chroom. Eén GSAP ScrollTrigger-timeline (scrub) stuurt alles aan:
 	 *   blob → dubbele helix → halo met lichtstraal → gyroïde-tunnel waar je doorheen vliegt
-	 * Scrollsnelheid (uVel) laat alles smelten / golven. Muis draait de camera.
-	 * Resolutie past zich automatisch aan de framerate aan.
+	 * plus de statements, marquees en voortgangsbalk.
+	 * ScrollTrigger.getVelocity() laat alles smelten / golven. Muis draait de camera (gsap.quickTo).
+	 * gsap.ticker tekent de frames; resolutie past zich automatisch aan de framerate aan.
 	 */
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+	import { vertexShader, fragmentShader } from "$lib/holo-shaders.js";
 
 	let section;
 	let stage;
@@ -17,6 +21,7 @@
 	let chapter = $state(0);
 
 	const chapters = ["01 / vloeibaar", "02 / fragmenten", "03 / één bewijs", "04 / ∞"];
+	const chapterStarts = [0, 0.25, 0.55, 0.84];
 
 	// [start, eind] van elke tekst in scrollprogressie
 	const ranges = [
@@ -26,161 +31,23 @@
 		[0.86, 1.2]
 	];
 
-	const vert = `
-		attribute vec2 a;
-		void main(){ gl_Position = vec4(a, 0., 1.); }
-	`;
+	// Statement: fade + schaal in/uit aan de randen van zijn bereik, parallax over het hele bereik
+	function addStatement(tl, el, [a, b]) {
+		const len = b - a;
+		const fade = len * 0.25;
+		const from = Math.max(0, a);
+		const to = Math.min(1, b);
+		const yAt = (p) => `${((0.5 - (p - a) / len) * 30).toFixed(2)}vh`;
 
-	const frag = `
-		precision highp float;
-		uniform vec2 uRes;
-		uniform float uTime, uP, uVel;
-		uniform vec2 uMouse;
-
-		#define PI 3.14159265
-		#define TAU 6.2831853
-
-		mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
-		float smin(float a, float b, float k){ float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
-		float seg(float a, float b){ return smoothstep(a, b, uP); }
-		vec3 pal(float t){ return .55 + .45 * cos(TAU * (t + vec3(0., .33, .67))); }
-
-		// --- scène 1: vloeibare metaball-blob
-		float sdBlob(vec3 p){
-			float d = length(p) - 1.;
-			for(int i = 0; i < 5; i++){
-				float fi = float(i);
-				vec3 o = vec3(sin(uTime * .6 + fi * 1.7), cos(uTime * .45 + fi * 2.3), sin(uTime * .5 + fi * 1.1) * .6) * 1.35;
-				d = smin(d, length(p - o) - .42, .7);
-			}
-			return d;
-		}
-
-		// --- scène 2: dubbele helix van parels
-		float sdHelix(vec3 p){
-			float bound = abs(p.y) - 2.8;
-			p.xz *= rot(p.y * 1.3 + uP * 16. + uTime * .3);
-			float sp = .3;
-			float cy = sp * floor(p.y / sp + .5);
-			vec3 q = vec3(p.x, p.y - cy, p.z);
-			float beads = min(length(q - vec3(1.05, 0., 0.)), length(q + vec3(1.05, 0., 0.))) - .17;
-			float strand = min(length(p.xz - vec2(1.05, 0.)), length(p.xz + vec2(1.05, 0.))) - .035;
-			float rung = max(length(vec2(q.y, q.z)) - .025, abs(p.x) - 1.05);
-			float d = smin(beads, strand, .12);
-			d = min(d, rung);
-			return max(d, bound);
-		}
-
-		// --- scène 3: halo, ring van parels die naar je toe kantelt
-		float sdHalo(vec3 p){
-			p.yz *= rot(seg(.55, .68) * PI * .5);
-			p.xz *= rot(uP * 9. + uTime * .2);
-			float r = length(p.xz);
-			float a = atan(p.z, p.x);
-			float s = TAU / 44.;
-			float a1 = mod(a + s * .5, s) - s * .5;
-			float beads = length(vec3(r * cos(a1) - 1.7, p.y, r * sin(a1))) - .17;
-			float ring = length(vec2(r - 1.7, p.y)) - .05;
-			float d = smin(beads, ring, .1);
-			float s2 = TAU / 96.;
-			float a2 = mod(a + s2 * .5, s2) - s2 * .5;
-			d = min(d, length(vec3(r * cos(a2) - 2.65, p.y, r * sin(a2))) - .045);
-			return d;
-		}
-
-		// --- scène 4: holografische gyroïde-bol, je vliegt erin
-		float sdGyro(vec3 p){
-			p.xy *= rot(uTime * .15);
-			p.yz *= rot(uP * 5.);
-			float sc = 3.;
-			float g = abs(dot(sin(p * sc), cos(p.zxy * sc))) / sc - .035;
-			return max(g * .75, length(p) - 2.3);
-		}
-
-		float map(vec3 p){
-			float w = .05 + uVel * .3;
-			p += sin(p.yzx * 2.4 + uTime * 1.6) * w;
-			if(uP < .22) return sdBlob(p);
-			if(uP < .32) return mix(sdBlob(p), sdHelix(p), seg(.22, .32));
-			if(uP < .5)  return sdHelix(p);
-			if(uP < .6)  return mix(sdHelix(p), sdHalo(p), seg(.5, .6));
-			if(uP < .78) return sdHalo(p);
-			if(uP < .86) return mix(sdHalo(p), sdGyro(p), seg(.78, .86));
-			return sdGyro(p);
-		}
-
-		vec3 normal(vec3 p){
-			vec2 e = vec2(.002, -.002);
-			return normalize(e.xyy * map(p + e.xyy) + e.yyx * map(p + e.yyx) + e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
-		}
-
-		vec3 bg(vec3 rd){
-			vec3 c = mix(vec3(.015, .008, .04), vec3(.05, .02, .1), rd.y * .5 + .5);
-			float bands = sin(rd.x * 3. + rd.y * 5. + uTime * .2 + uP * 6.) * .5 + .5;
-			c += pal(rd.x * .5 + rd.y * .4 + uP * 1.5 + uTime * .03) * .1 * bands;
-			return c;
-		}
-
-		float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-
-		void main(){
-			vec2 fc = gl_FragCoord.xy;
-			vec2 uv = (fc - .5 * uRes) / uRes.y;
-
-			// vloeibare scherm-warp op scrollsnelheid
-			uv.x += sin(uv.y * 10. + uTime * 4.) * uVel * .05;
-			uv.y += sin(uv.x * 8. - uTime * 3.) * uVel * .025;
-
-			float fly = seg(.86, 1.);
-			vec3 ro = vec3(0., 0., 6.5 - fly * 3.);
-			vec3 rd = normalize(vec3(uv, -1.5));
-			float yaw = uMouse.x * .5 + sin(uTime * .2) * .1;
-			float pitch = uMouse.y * .3;
-			ro.yz *= rot(pitch); rd.yz *= rot(pitch);
-			ro.xz *= rot(yaw); rd.xz *= rot(yaw);
-			rd.xy *= rot(fly * uP * 3.);
-
-			float t = 0., glow = 0., d = 1.;
-			vec3 p;
-			for(int i = 0; i < 72; i++){
-				p = ro + rd * t;
-				d = map(p);
-				glow += exp(-d * 7.) * .018;
-				if(d < .002 || t > 18.) break;
-				t += d * .7;
-			}
-
-			vec3 col = bg(rd);
-			if(d < .01){
-				vec3 n = normal(p);
-				float ndv = max(dot(n, -rd), 0.);
-				vec3 r = reflect(rd, n);
-				vec3 film = pal(ndv * 1.4 + r.y * .35 + uP * 2. + uTime * .05);
-				film = mix(film, vec3(1., .6, .95), .15);
-				float fres = pow(1. - ndv, 3.);
-				float spec = pow(max(dot(r, normalize(vec3(.4, .8, .5))), 0.), 48.);
-				col = film * (.3 + .7 * ndv) + pal(r.x * .7 + uTime * .1 + .3) * fres * 1.4 + spec * 1.6;
-				col = mix(col, bg(r) * 3., .18);
-				col = mix(col, bg(rd), 1. - exp(-.004 * t * t));
-			}
-
-			col += pal(uP * 3. + .6 + uv.y * .3) * vec3(1., .75, 1.) * min(glow, 1.2) * .55;
-
-			// lichtstraal boven de halo
-			float hw = seg(.58, .66) * (1. - seg(.8, .87));
-			float beam = exp(-abs(uv.x) * 45.) * smoothstep(-.05, .6, uv.y);
-			col += (vec3(.75, .9, 1.) * beam * 1.6 + vec3(.4, .5, 1.) * exp(-abs(uv.x) * 5.) * .18) * hw;
-
-			// afwerking: tonemap, vignet, scanlines, korrel
-			col = 1. - exp(-col * 1.5);
-			col *= 1. - dot(uv, uv) * .35;
-			col *= .93 + .07 * sin(gl_FragCoord.y * 2.2 + uTime * 8.);
-			col += (hash(fc + fract(uTime)) - .5) * .05;
-			gl_FragColor = vec4(col, 1.);
-		}
-	`;
+		tl.fromTo(el, { y: yAt(from) }, { y: yAt(to), duration: to - from }, from);
+		if (a >= 0) tl.fromTo(el, { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: fade }, a);
+		else gsap.set(el, { autoAlpha: 1 });
+		if (b <= 1) tl.to(el, { autoAlpha: 0, scale: 0.9, duration: fade }, b - fade);
+	}
 
 	$effect(() => {
+		gsap.registerPlugin(ScrollTrigger);
+
 		const gl = canvas.getContext("webgl", { antialias: false, powerPreference: "high-performance" });
 		if (!gl) return;
 
@@ -192,8 +59,8 @@
 			return s;
 		};
 		const prog = gl.createProgram();
-		gl.attachShader(prog, compile(gl.VERTEX_SHADER, vert));
-		gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
+		gl.attachShader(prog, compile(gl.VERTEX_SHADER, vertexShader));
+		gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fragmentShader));
 		gl.linkProgram(prog);
 		gl.useProgram(prog);
 
@@ -220,83 +87,87 @@
 		resize();
 		addEventListener("resize", resize);
 
-		const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+		const mouse = { x: 0, y: 0 };
+		const mouseX = gsap.quickTo(mouse, "x", { duration: 1.2, ease: "power3" });
+		const mouseY = gsap.quickTo(mouse, "y", { duration: 1.2, ease: "power3" });
 		const onMove = (e) => {
-			mouse.tx = (e.clientX / innerWidth) * 2 - 1;
-			mouse.ty = (e.clientY / innerHeight) * 2 - 1;
+			mouseX((e.clientX / innerWidth) * 2 - 1);
+			mouseY((e.clientY / innerHeight) * 2 - 1);
 		};
 		addEventListener("pointermove", onMove, { passive: true });
 
-		let visible = true;
-		const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-		io.observe(section);
+		const state = { p: 0, vel: 0 };
+		let visible = false;
 
-		let p = 0;
-		let vel = 0;
-		let lastY = scrollY;
-		let last = performance.now();
-		let frames = 0;
-		let acc = 0;
-		let raf;
-
-		const smooth = (a, b, x) => {
-			const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-			return t * t * (3 - 2 * t);
-		};
-
-		const loop = (now) => {
-			raf = requestAnimationFrame(loop);
-			const dt = now - last;
-			last = now;
-			if (!visible) return;
-
-			// adaptieve resolutie: houd ~60fps vast
-			acc += dt;
-			if (++frames === 30) {
-				const avg = acc / frames;
-				if (avg > 21 && scale > 0.3) scale *= 0.85;
-				else if (avg < 15 && scale < 0.8) scale *= 1.08;
-				frames = 0;
-				acc = 0;
-				resize();
-			}
-
-			const rect = section.getBoundingClientRect();
-			const target = Math.min(1, Math.max(0, -rect.top / (rect.height - innerHeight)));
-			p += (target - p) * 0.09;
-			const y = scrollY;
-			vel += (Math.min(Math.abs(y - lastY) / 50, 1.6) - vel) * 0.08;
-			lastY = y;
-			mouse.x += (mouse.tx - mouse.x) * 0.05;
-			mouse.y += (mouse.ty - mouse.y) * 0.05;
-
-			gl.uniform2f(u.uRes, canvas.width, canvas.height);
-			gl.uniform1f(u.uTime, now / 1000);
-			gl.uniform1f(u.uP, p);
-			gl.uniform1f(u.uVel, vel);
-			gl.uniform2f(u.uMouse, mouse.x, -mouse.y);
-			gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-			// DOM-lagen: alleen transform/opacity (goedkoop)
-			stage.style.setProperty("--p", p.toFixed(4));
-			stage.style.setProperty("--vel", vel.toFixed(3));
-			ranges.forEach(([a, b], i) => {
-				const el = statements[i];
-				if (!el) return;
-				const o = smooth(a, a + (b - a) * 0.25, p) * (1 - smooth(b - (b - a) * 0.25, b, p));
-				const local = (p - a) / (b - a);
-				el.style.opacity = o.toFixed(3);
-				el.style.transform = `translate3d(0, ${((0.5 - local) * 30).toFixed(2)}vh, 0) scale(${(0.9 + o * 0.1 + vel * 0.15).toFixed(3)}) skewX(${(vel * -12).toFixed(2)}deg)`;
-				el.style.visibility = o < 0.01 ? "hidden" : "visible";
+		const ctx = gsap.context(() => {
+			const tl = gsap.timeline({
+				defaults: { ease: "none" },
+				scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 1 }
 			});
-			const c = p < 0.25 ? 0 : p < 0.55 ? 1 : p < 0.84 ? 2 : 3;
-			if (c !== chapter) chapter = c;
-		};
-		raf = requestAnimationFrame(loop);
+
+			tl.to(
+				state,
+				{
+					p: 1,
+					duration: 1,
+					onUpdate: () => {
+						stage.style.setProperty("--p", state.p.toFixed(4));
+						chapter = chapterStarts.findLastIndex((s) => state.p >= s);
+					}
+				},
+				0
+			)
+				.fromTo(marquees[0], { x: 0 }, { x: "-320vw", duration: 1 }, 0)
+				.fromTo(marquees[1], { x: "-300vw" }, { x: 0, duration: 1 }, 0);
+			statements.forEach((el, i) => addStatement(tl, el, ranges[i]));
+
+			// Alleen tekenen als de section in beeld is
+			ScrollTrigger.create({
+				trigger: section,
+				start: "top bottom",
+				end: "bottom top",
+				onToggle: (self) => (visible = self.isActive)
+			});
+
+			const skewStatements = gsap.quickSetter(statements, "skewX", "deg");
+			const skewM1 = gsap.quickSetter(marquees[0], "skewX", "deg");
+			const skewM2 = gsap.quickSetter(marquees[1], "skewX", "deg");
+
+			let frames = 0;
+			let acc = 0;
+			const render = (time, dt) => {
+				if (!visible) return;
+
+				// adaptieve resolutie: houd ~60fps vast
+				acc += dt;
+				if (++frames === 30) {
+					const avg = acc / frames;
+					if (avg > 21 && scale > 0.3) scale *= 0.85;
+					else if (avg < 15 && scale < 0.8) scale *= 1.08;
+					frames = 0;
+					acc = 0;
+					resize();
+				}
+
+				const target = Math.min(Math.abs(tl.scrollTrigger.getVelocity()) / 3000, 1.6);
+				state.vel += (target - state.vel) * 0.08;
+				skewStatements(state.vel * -12);
+				skewM1(state.vel * -20);
+				skewM2(state.vel * 20);
+
+				gl.uniform2f(u.uRes, canvas.width, canvas.height);
+				gl.uniform1f(u.uTime, time);
+				gl.uniform1f(u.uP, state.p);
+				gl.uniform1f(u.uVel, state.vel);
+				gl.uniform2f(u.uMouse, mouse.x, -mouse.y);
+				gl.drawArrays(gl.TRIANGLES, 0, 3);
+			};
+			gsap.ticker.add(render);
+			return () => gsap.ticker.remove(render);
+		}, section);
 
 		return () => {
-			cancelAnimationFrame(raf);
-			io.disconnect();
+			ctx.revert();
 			removeEventListener("resize", resize);
 			removeEventListener("pointermove", onMove);
 			gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -354,7 +225,6 @@
 
 	.stage {
 		--p: 0;
-		--vel: 0;
 		position: sticky;
 		top: 0;
 		height: 100vh;
@@ -388,17 +258,15 @@
 	}
 	.m1 {
 		top: -2vw;
-		transform: translate3d(calc(var(--p) * -320vw), 0, 0) skewX(calc(var(--vel) * -20deg));
 	}
 	.m2 {
 		bottom: -3vw;
 		font-size: 12vw;
 		color: transparent;
 		-webkit-text-stroke: 2px #fff;
-		transform: translate3d(calc(-300vw + var(--p) * 300vw), 0, 0) skewX(calc(var(--vel) * 20deg));
 	}
 
-	/* ---------- Statements (opacity/transform via JS) ---------- */
+	/* ---------- Statements (opacity/transform via GSAP) ---------- */
 	.statement {
 		position: absolute;
 		z-index: 2;
