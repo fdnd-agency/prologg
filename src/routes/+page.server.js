@@ -28,6 +28,18 @@ export const actions = {
         }
     },
 
+    clockOut: async ({ locals, cookies }) => {
+        const clockCookie = getClockCookie(locals.number);
+        const clockedInAt = cookies.get(clockCookie);
+
+        // Not clocked in: nothing to clock out (error message follows in a separate issue)
+        if (!clockedInAt) return;
+
+        cookies.delete(clockCookie, { path: '/' });
+
+        return { clockedInAt, clockedOutAt: new Date().toISOString() };
+    },
+
     logout: async ({ cookies }) => {
         cookies.delete('loginNumber', { path: '/' });
         redirect(303, '/login');
