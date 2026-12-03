@@ -1,6 +1,6 @@
 <script>
     import { enhance } from "$app/forms";
-    import TimeClock from "$lib/molecules/TimeClock.svelte";
+    import TimeClock from "$lib/components/molecules/TimeClock.svelte";
 
     let { data, form } = $props();
 

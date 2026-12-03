@@ -1,4 +1,4 @@
-import { redirect } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 
 // Temporary storage in a cookie until there is a database.
 // The cookie name contains the login number, so every user on a device has their own clock.
@@ -20,11 +20,15 @@ export function load({ locals, cookies }) {
 
 export const actions = {
     clockIn: async ({ locals, cookies }) => {
-        const clockCookie = getClockCookie(locals.number);
+        try {
+            const clockCookie = getClockCookie(locals.number);
 
-        // Keep the first clock-in time when the form is sent again
-        if (!cookies.get(clockCookie)) {
-            cookies.set(clockCookie, new Date().toISOString(), clockCookieOptions);
+            // Keep the first clock-in time when the form is sent again
+            if (!cookies.get(clockCookie)) {
+                cookies.set(clockCookie, new Date().toISOString(), clockCookieOptions);
+            }
+        } catch {
+            return fail(500, { error: "Clocking in didn't work. Please try again." });
         }
     },
 
@@ -32,10 +36,16 @@ export const actions = {
         const clockCookie = getClockCookie(locals.number);
         const clockedInAt = cookies.get(clockCookie);
 
-        // Not clocked in: nothing to clock out (error message follows in a separate issue)
-        if (!clockedInAt) return;
+        // E.g. already clocked out in another tab, or the clock-in expired
+        if (!clockedInAt) {
+            return fail(400, { error: "You're not clocked in, so there is nothing to clock out. Clock in first." });
+        }
 
-        cookies.delete(clockCookie, { path: '/' });
+        try {
+            cookies.delete(clockCookie, { path: '/' });
+        } catch {
+            return fail(500, { error: "Clocking out didn't work. You're still clocked in, please try again." });
+        }
 
         return { clockedInAt, clockedOutAt: new Date().toISOString() };
     },
