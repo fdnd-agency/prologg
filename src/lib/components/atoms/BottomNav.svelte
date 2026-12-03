@@ -34,14 +34,15 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background-color: transparent;
-        border-top: 1px solid var(--border-usp);
+        background-color: var(--background-color-secondary);
+        border-top: var(--border-usp);
 
         ul {
             display: flex;
             justify-content: center;
             gap: var(--space-md);
             list-style: none;
+            padding-block: var(--space-md) var(--space-sm);
 
             li {
                 a {
@@ -51,8 +52,10 @@
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    background-color: var(--color-background-button-light);
+                    background-color: var(--color-background-button-active);
                     border-radius: 8px;
+                    font-size: 12px;
+                    max-width: 4rem;
 
                     &::before {
                         content: var(--icon);

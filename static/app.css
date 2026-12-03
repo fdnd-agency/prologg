@@ -63,6 +63,7 @@
     --color-background-button: var(--color-green);
     --color-background-button-alt: var(--background-color-primary);
     --color-background-button-light: var(--white);
+    --color-background-button-active: hsl(213, 80%, 94%);
 
     --text-color-primary: var(--color-navy-darkest);
     --text-color-secondary: hsl(225 100% 98%);
