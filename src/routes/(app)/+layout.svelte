@@ -1,6 +1,6 @@
 <script>
 	let { children } = $props();
-	import BottomNav from "../lib/components/atoms/BottomNav.svelte";
+	import BottomNav from "$lib/components/atoms/BottomNav.svelte";
 </script>
 
 <svelte:head></svelte:head>
