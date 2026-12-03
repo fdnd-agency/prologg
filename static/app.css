@@ -10,6 +10,14 @@
     navigation: auto;
 }
 
+::view-transition-group(nav-pill) {
+    z-index: 1;
+}
+
+::view-transition-group(.nav-link) {
+    z-index: 2;
+}
+
 @font-face {
     font-family: 'Inter';
     src: url('/fonts/Inter-VariableFont_opsz,wght.ttf') format("truetype");

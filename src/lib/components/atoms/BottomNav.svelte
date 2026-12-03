@@ -28,7 +28,8 @@
             <li>
                 <a
                     href={link.to}
-                    style="--icon:{link.icon}"
+                    style:--icon={link.icon}
+                    style:view-transition-name="nav-link-{link.text.toLowerCase()}"
                     aria-current={page.url.pathname === link.to
                         ? "page"
                         : undefined}
@@ -61,6 +62,9 @@
             filter: var(--filter-shadow-card);
             width: 90%;
 
+            max-width: 20rem;
+            flex-wrap: wrap;
+
             li {
                 a {
                     text-decoration: none;
@@ -75,13 +79,25 @@
                     align-items: center;
                     flex-direction: column;
                     height: 100%;
+                    position: relative;
+                    isolation: isolate;
+
+                    view-transition-class: nav-link;
 
                     &::before {
                         content: var(--icon);
                     }
-                    &[aria-current="page"] {
+
+                    &[aria-current="page"]::after {
+                        content: "";
+                        position: absolute;
+                        inset: 0;
+                        z-index: -1;
+                        border-radius: inherit;
                         background-color: var(--background-color-primary);
                         filter: var(--filter-shadow-card-sm);
+
+                        view-transition-name: nav-pill;
                     }
                 }
                 &:nth-of-type(3) a {
