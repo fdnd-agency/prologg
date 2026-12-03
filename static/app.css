@@ -6,6 +6,18 @@
     box-sizing: border-box;
 }
 
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-group(nav-pill) {
+    z-index: 1;
+}
+
+::view-transition-group(.nav-link) {
+    z-index: 2;
+}
+
 @font-face {
     font-family: 'Inter';
     src: url('/fonts/Inter-VariableFont_opsz,wght.ttf') format("truetype");
@@ -63,6 +75,7 @@
     --color-background-button: var(--color-green);
     --color-background-button-alt: var(--background-color-primary);
     --color-background-button-light: var(--white);
+    --color-background-button-active: hsl(213, 80%, 94%);
 
     --text-color-primary: var(--color-navy-darkest);
     --text-color-secondary: hsl(225 100% 98%);
@@ -81,6 +94,7 @@
     --font-size-body: 1rem;
 
     --filter-shadow-card: drop-shadow(0px 0px 15px #d2d2d29f);
+    --filter-shadow-card-sm: drop-shadow(0px 0px 2px #d2d2d29f);
     --border-usp: 1px solid color-mix(in srgb, var(--text-color-primary) 25%, transparent);
 
     --max-width: 1200px;
