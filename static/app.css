@@ -140,7 +140,7 @@ footer {
 }
 
 /* When a section is targeted, blur the other sections and the footer. */
-body.focus section:not(:target),
+body.focus section:not(:target, :target section),
 body.focus > footer {
     filter: blur(4px) url("#liquid");
 }
