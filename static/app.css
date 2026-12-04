@@ -136,13 +136,13 @@ main {
 
 section,
 footer {
-    transition: filter 300ms;
+    transition: ease-out filter 300ms;
 }
 
 /* When a section is targeted, blur the other sections and the footer. */
 body.focus section:not(:target),
 body.focus > footer {
-    filter: blur(4px);
+    filter: blur(4px) url("#liquid");
 }
 
 section:target h2::before {
