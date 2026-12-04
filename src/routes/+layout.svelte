@@ -11,6 +11,14 @@
 
 	const content = $derived(markdown[lang.current]);
 
+	let timer;
+
+	function focusSection() {
+		document.body.classList.add("focus");
+		clearTimeout(timer);
+		timer = setTimeout(() => document.body.classList.remove("focus"), 3000);
+	}
+
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
 
@@ -22,6 +30,8 @@
 		});
 	});
 </script>
+
+<svelte:window onhashchange={focusSection} />
 
 <svelte:head></svelte:head>
 

@@ -134,6 +134,22 @@ main {
     overflow-x: hidden;
 }
 
+section,
+footer {
+    transition: filter 300ms;
+}
+
+/* When a section is targeted, blur the other sections and the footer. */
+body.focus section:not(:target),
+body.focus > footer {
+    filter: blur(4px);
+}
+
+section:target h2::before {
+    content: "§ ";
+    color: var(--alert-color);
+}
+
 h1,
 h2,
 h3,
