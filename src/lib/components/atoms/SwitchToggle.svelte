@@ -13,6 +13,7 @@
         align-items: center;
         gap: var(--space-md);
         cursor: pointer;
+        justify-self: start;
     }
 
     .switch-input {
@@ -23,7 +24,7 @@
         block-size: 1.75rem;
         margin: 0;
         border-radius: 999px;
-        background-color: hsl(240 6% 50%);
+        background-color: var(--color-switch-off);
         cursor: pointer;
 
         &::before {
