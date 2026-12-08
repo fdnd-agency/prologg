@@ -18,30 +18,32 @@
     }
 </script>
 
-<section class="login">
-    <h1>Log in</h1>
+<main>
+    <section class="login">
+        <h1>Log in</h1>
 
-    <form method="POST" use:enhance>
-        <label for="login">Enter your 16 digit number</label>
-        <input
-            id="login"
-            name="number"
-            value={form?.number ?? ""}
-            oninput={handleInput}
-            inputmode="numeric"
-            maxlength={hasJS ? 19 : 16}
-            pattern={"[0-9]{4}( ?[0-9]{4}){3}"}
-            title="Exactly 16 digits"
-            autocomplete="off"
-            required
-        />
-        <button type="submit">Log in</button>
+        <form method="POST" use:enhance>
+            <label for="login">Enter your 16 digit number</label>
+            <input
+                id="login"
+                name="number"
+                value={form?.number ?? ""}
+                oninput={handleInput}
+                inputmode="numeric"
+                maxlength={hasJS ? 19 : 16}
+                pattern={"[0-9]{4}( ?[0-9]{4}){3}"}
+                title="Exactly 16 digits"
+                autocomplete="off"
+                required
+            />
+            <button type="submit">Log in</button>
 
-        {#if form?.error}
-            <p style="color: red">{form.error}</p>
-        {/if}
-    </form>
-</section>
+            {#if form?.error}
+                <p style="color: red">{form.error}</p>
+            {/if}
+        </form>
+    </section>
+</main>
 
 <style>
     .login {
