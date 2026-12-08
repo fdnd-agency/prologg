@@ -9,17 +9,39 @@
 
     // Fixed time zone so server and browser render the same time
     const timeZone = "Europe/Amsterdam";
-    const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone });
-    const dateFormat = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone });
+    const timeFormat = new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone,
+    });
+    const dateFormat = new Intl.DateTimeFormat("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        timeZone,
+    });
     const isoDateFormat = new Intl.DateTimeFormat("en-CA", { timeZone });
 
     const formatTime = (date) => timeFormat.format(new Date(date));
 
     // All texts per status in one place
     const statusTexts = {
-        "not-clocked-in": { status: "Not clocked in", badge: "neutral", button: "Clock in", pending: "Clocking in…" },
-        "clocked-in": { status: "Clocked in", badge: "active", button: "Clock out", pending: "Clocking out…" },
-        "clocked-out": { status: "Clocked out", badge: "done", button: "Clock in again", pending: "Clocking in…" },
+        "not-clocked-in": {
+            button: "Clock in",
+            pending: "Clocking in…",
+        },
+        "clocked-in": {
+            status: "Clocked in",
+            badge: "active",
+            button: "Clock out",
+            pending: "Clocking out…",
+        },
+        "clocked-out": {
+            status: "Clocked out",
+            badge: "done",
+            button: "Clock in again",
+            pending: "Clocking in…",
+        },
     };
 
     // How long the clock-out summary stays visible before the start screen returns
@@ -28,7 +50,11 @@
     let isResultDismissed = $state(false);
 
     let status = $derived(
-        clockedInAt ? "clocked-in" : result?.clockedOutAt && !isResultDismissed ? "clocked-out" : "not-clocked-in",
+        clockedInAt
+            ? "clocked-in"
+            : result?.clockedOutAt && !isResultDismissed
+              ? "clocked-out"
+              : "not-clocked-in",
     );
     let texts = $derived(statusTexts[status]);
 
@@ -54,11 +80,15 @@
         if (!result?.clockedOutAt) return;
 
         isResultDismissed = false;
-        const timeout = setTimeout(() => (isResultDismissed = true), resultTimeout);
+        const timeout = setTimeout(
+            () => (isResultDismissed = true),
+            resultTimeout,
+        );
         return () => clearTimeout(timeout);
     });
 
-    const secondsBetween = (start, end) => Math.max(0, Math.floor((new Date(end) - new Date(start)) / 1000));
+    const secondsBetween = (start, end) =>
+        Math.max(0, Math.floor((new Date(end) - new Date(start)) / 1000));
 
     // Hours and minutes only: seconds add nothing for the user and only distract
     const getDuration = (totalSeconds) => ({
@@ -78,7 +108,8 @@
             // An unexpected error (server crash, no connection) would otherwise replace the whole page
             // with the error page. Show it in the card instead, so the user can simply try again.
             if (result.type === "error") {
-                clientError = "Something went wrong. Check your connection and try again.";
+                clientError =
+                    "Something went wrong. Check your connection and try again.";
             } else {
                 await update();
             }
@@ -100,7 +131,10 @@
 {/snippet}
 
 <article class="time-clock">
-    <StatusBadge label={texts.status} variant={texts.badge} />
+    <!-- No badge before clocking in: the clock-in button already says what to do -->
+    {#if status !== "not-clocked-in"}
+        <StatusBadge label={texts.status} variant={texts.badge} />
+    {/if}
 
     {#if status === "clocked-in"}
         <p class="since">
@@ -109,27 +143,44 @@
         </p>
 
         {#if hasJS}
-            <p class="duration">{@render duration(secondsBetween(clockedInAt, now))}</p>
+            <p class="duration">
+                {@render duration(secondsBetween(clockedInAt, now))}
+            </p>
         {/if}
     {:else if status === "clocked-out"}
         <p>Time worked</p>
-        <p class="live-time">{@render duration(secondsBetween(result.clockedInAt, result.clockedOutAt))}</p>
+        <p class="live-time">
+            {@render duration(
+                secondsBetween(result.clockedInAt, result.clockedOutAt),
+            )}
+        </p>
 
         <dl>
             <dt>In</dt>
-            <dd><time datetime={result.clockedInAt}>{formatTime(result.clockedInAt)}</time></dd>
+            <dd>
+                <time datetime={result.clockedInAt}>
+                    {formatTime(result.clockedInAt)}
+                </time>
+            </dd>
             <dt>Out</dt>
-            <dd><time datetime={result.clockedOutAt}>{formatTime(result.clockedOutAt)}</time></dd>
+            <dd>
+                <time datetime={result.clockedOutAt}>
+                    {formatTime(result.clockedOutAt)}
+                </time>
+            </dd>
         </dl>
     {:else}
         <!-- Labelled and small, so it is not mistaken for time already logged -->
         <p class="now">
             <span class="label">{hasJS ? "Current time" : "Today"}</span>
             <span>
-                <time datetime={isoDateFormat.format(now)}>{dateFormat.format(now)}</time>
+                <time datetime={isoDateFormat.format(now)}>
+                    {dateFormat.format(now)}
+                </time>
                 {#if hasJS}
-                    <span aria-hidden="true">·</span>
-                    <time class="current" datetime={now.toISOString()}>{formatTime(now)}</time>
+                    <time class="current" datetime={now.toISOString()}>
+                        {formatTime(now)}
+                    </time>
                 {/if}
             </span>
         </p>
@@ -141,8 +192,14 @@
     {/if}
 
     <!-- One form for both actions: the button stays the same element, so keyboard focus stays on it -->
-    <form method="POST" action={status === "clocked-in" ? "?/clockOut" : "?/clockIn"} use:enhance={handleSubmit}>
-        <Button type="submit">{isSubmitting ? texts.pending : texts.button}</Button>
+    <form
+        method="POST"
+        action={status === "clocked-in" ? "?/clockOut" : "?/clockIn"}
+        use:enhance={handleSubmit}
+    >
+        <Button type="submit">
+            {isSubmitting ? texts.pending : texts.button}
+        </Button>
     </form>
 </article>
 
@@ -150,18 +207,18 @@
     .time-clock {
         --color-muted: color-mix(in srgb, currentColor 72%, transparent);
         --color-line: color-mix(in srgb, currentColor 15%, transparent);
-        --color-time: light-dark(var(--text-color-big), var(--color-text-secondary));
-        --radius-card: 1.5rem;
+        --color-time: light-dark(
+            var(--text-color-big),
+            var(--color-text-secondary)
+        );
 
         display: grid;
-        justify-items: center;
-        gap: var(--space-sm);
-        inline-size: min(100%, 22rem);
-        padding: var(--space-xl) var(--space-lg);
+        gap: var(--space-xs);
         border-radius: var(--radius-card);
-        text-align: center;
         background-color: var(--color-background-card);
         filter: var(--filter-shadow-card);
+        text-align: left;
+        padding: var(--space-md);
 
         > p:not(.live-time, .since, .now, .error) {
             color: var(--color-muted);
@@ -261,7 +318,11 @@
             font-size: 0.9375rem;
             line-height: 1.4;
             text-align: start;
-            background-color: color-mix(in srgb, var(--alert-color) 12%, transparent);
+            background-color: color-mix(
+                in srgb,
+                var(--alert-color) 12%,
+                transparent
+            );
 
             &::before {
                 content: "!";
@@ -288,7 +349,9 @@
         @media (prefers-reduced-motion: no-preference) {
             /* :global so the atoms (other components) fade in as well */
             > :global(*) {
-                transition: opacity 0.4s ease, translate 0.4s ease;
+                transition:
+                    opacity 0.4s ease,
+                    translate 0.4s ease;
 
                 /* Progressive enhancement: @starting-style is newly available.
                    New content fades in; without support it simply appears. */
@@ -296,15 +359,6 @@
                     opacity: 0;
                     translate: 0 0.5rem;
                 }
-            }
-        }
-
-        @media (min-width: 48em) {
-            inline-size: 26rem;
-            padding: var(--space-xxl) var(--space-xl) var(--space-xl);
-
-            .live-time {
-                font-size: 4rem;
             }
         }
     }
