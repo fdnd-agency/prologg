@@ -54,6 +54,8 @@
     --color-mint-light: hsl(152 55% 62%);
     --color-blue: hsl(213 70% 38%);
     --white: #fff;
+    --color-green-alt: hsl(135 59% 49%);
+    --color-grey: hsl(240 6% 50%);
 
     /* Background colors */
     --background-color-primary: hsl(212 76% 95%);
@@ -79,6 +81,8 @@
     --color-status-active: var(--color-mint-dark);
     --color-status-done: var(--color-blue);
     --alert-color: var(--color-terracotta);
+    --color-active: var(--color-green-alt);
+    --color-switch-off: var(--color-grey);
 
     /* FONTS */
     --font-heading: 'Instrument Sans', sans-serif;
