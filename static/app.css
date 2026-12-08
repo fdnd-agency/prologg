@@ -117,6 +117,8 @@
     --space-md: 1rem;
     --space-sm: 0.5rem;
     --space-xs: 0.25rem;
+
+    --radius-card: 12px;
 }
 
 @media (prefers-color-scheme: dark) {

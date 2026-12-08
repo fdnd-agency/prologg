@@ -1,6 +1,7 @@
 <script>
     import { enhance } from "$app/forms";
     import TimeClock from "$lib/components/molecules/TimeClock.svelte";
+    import EmergencyButton from "$lib/components/molecules/EmergencyButton.svelte";
 
     let { data, form } = $props();
 
@@ -18,7 +19,10 @@
         <p>Logged in with {groupedNumber}</p>
     </header>
 
-    <TimeClock clockedInAt={data.clockedInAt} result={form} />
+    <div class="wrapper">
+        <TimeClock clockedInAt={data.clockedInAt} result={form} />
+        <EmergencyButton />
+    </div>
 
     <footer>
         <form method="POST" action="?/logout" use:enhance>
@@ -28,6 +32,14 @@
 </section>
 
 <style>
+    .wrapper {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(2, max-content);
+        gap: var(--space-md);
+        max-width: 21rem;
+    }
+
     .clock {
         --color-muted: color-mix(in srgb, currentColor 72%, transparent);
 
