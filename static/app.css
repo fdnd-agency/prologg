@@ -131,7 +131,7 @@ body {
 
 main {
     display: grid;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 h1,
@@ -147,7 +147,7 @@ h2 {
     margin-block: 0.5rem;
     font-size: clamp(1.5rem, 1.2955rem + 0.9091vw, 2rem);
     line-height: 0.95;
-    color: var(--color-text-primary);
+    color: var(--text-color-primary);
 }
 
 hgroup span {
@@ -258,4 +258,42 @@ button {
 
 .container {
     max-width: var(--max-width);
+}
+
+.why-section {
+
+    h2,
+    h3,
+    dt,
+    dd,
+    p {
+        animation-name: --text-scroll-animation;
+        animation-timing-function: linear;
+        animation-timeline: view();
+        animation-range-start: 100px;
+        animation-range-end: 300px;
+
+        @supports (animation-timeline: view()) {
+            --text-gradient-from: hsl(0 0% 80%);
+
+            animation-fill-mode: forwards;
+            color: transparent;
+            background-image: linear-gradient(90deg, var(--text-color-primary) 50%, var(--text-gradient-from) 50%);
+            background-size: 200% 100%;
+            background-position: 100% 0;
+
+            -webkit-background-clip: text;
+            background-clip: text;
+
+            @media (prefers-color-scheme: dark) {}
+        }
+
+    }
+
+}
+
+@keyframes --text-scroll-animation {
+    to {
+        background-position: 0% 0;
+    }
 }
