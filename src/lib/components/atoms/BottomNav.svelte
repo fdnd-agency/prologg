@@ -45,7 +45,6 @@
         left: 0;
         right: 0;
         bottom: 1rem;
-
         display: flex;
         justify-content: center;
 
@@ -59,7 +58,6 @@
             background-color: var(--background-color-secondary);
             filter: var(--filter-shadow-card);
             width: 90%;
-
             max-width: 20rem;
             flex-wrap: wrap;
 
@@ -71,7 +69,6 @@
                     border-radius: 12px;
                     font-size: 12px;
                     max-width: 4rem;
-
                     display: flex;
                     justify-content: end;
                     align-items: center;
@@ -79,7 +76,6 @@
                     height: 100%;
                     position: relative;
                     isolation: isolate;
-
                     view-transition-class: nav-link;
 
                     &::before {
@@ -94,10 +90,10 @@
                         border-radius: inherit;
                         background-color: var(--background-color-primary);
                         filter: var(--filter-shadow-card-sm);
-
                         view-transition-name: nav-pill;
                     }
                 }
+
                 &:nth-of-type(3) a {
                     &::before {
                         transform: translateY(-1px);
