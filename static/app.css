@@ -62,6 +62,9 @@
     --color-terracotta: hsl(6 61% 41%);
     --color-green: hsl(156 10% 30%);
     --color-green-light: hsl(156 10% 75%);
+    --color-mint-dark: hsl(152 65% 24%);
+    --color-mint-light: hsl(152 55% 62%);
+    --color-blue: hsl(213 70% 38%);
     --white: #fff;
 
     /* Background colors */
@@ -84,6 +87,10 @@
     --text-color-big: var(--color-navy-darkest);
 
     --card-text: var(--text-color-primary);
+
+    /* Status colors (clocked in / clocked out) */
+    --color-status-active: var(--color-mint-dark);
+    --color-status-done: var(--color-blue);
     --alert-color: var(--color-terracotta);
 
     /* FONTS */
@@ -124,6 +131,8 @@
         --color-text-primary: var(--white);
         --color-text-secondary: var(--color-blue-lightest);
         --alert-color: var(--color-coral);
+        --color-status-active: var(--color-mint-light);
+        --color-status-done: var(--color-blue-light);
 
         --filter-shadow-card: drop-shadow(0px 0px 15px #2020209f);
         --border-usp: 1px solid color-mix(in srgb, var(--white) 25%, transparent);
