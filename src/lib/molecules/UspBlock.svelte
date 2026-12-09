@@ -1,5 +1,10 @@
 <script>
-    let { count, subTitle, title, text } = $props();
+    import Tooltip from '$lib/molecules/Tooltip.svelte';
+
+    let { count, subTitle, title, text, tooltipTerm, tooltipText } = $props();
+
+    // Knipt de zin in twee stukken
+    let parts = $derived(text.split(tooltipTerm));
 </script>
 
 <article>
@@ -10,7 +15,11 @@
         </div>
         <h3>{title}</h3>
         <p>
-            {text}
+            {parts[0]}
+            {#if tooltipTerm}
+                <Tooltip term={tooltipTerm} text={tooltipText} />
+            {parts[1]}
+            {/if}
         </p>
     </section>
 </article>

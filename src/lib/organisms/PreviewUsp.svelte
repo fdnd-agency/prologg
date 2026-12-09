@@ -24,6 +24,8 @@
             subTitle={usp.subtitle}
             title={usp.title}
             text={usp.description}
+            tooltipTerm={usp.tooltipTerm}
+            tooltipText={usp.tooltipText}
         />
     {/each}
 </div>

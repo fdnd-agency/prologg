@@ -60,6 +60,8 @@ preview:
       subtitle: "Seal"
       title: "Every file gets a fingerprint."
       description: "Every file immediately gets a SHA-256 fingerprint and is stored encrypted."
+      tooltipTerm: "SHA-256 fingerprint"
+      tooltipText: "A unique code for the file. If anything in the file changes, the code no longer matches. This shows you that nobody has tampered with it."
     - number: "3"
       subtitle: "Hand over"
       title: "The worker decides when the case file goes to you."

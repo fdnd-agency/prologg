@@ -58,6 +58,8 @@ preview:
       subtitle: "Verzegelen"
       title: "Elk bestand krijgt een vingerafdruk."
       description: "Elk bestand krijgt direct een SHA-256-vingerafdruk en wordt versleuteld bewaard."
+      tooltipTerm: "SHA-256-vingerafdruk"
+      tooltipText: "Een unieke code van het bestand. Verandert er iets aan het bestand, dan klopt de code niet meer. Zo ziet u dat er niet mee geknoeid is."
     - number: "3"
       subtitle: "Overdragen"
       title: "De werknemer bepaalt wanneer het dossier naar u gaat."
