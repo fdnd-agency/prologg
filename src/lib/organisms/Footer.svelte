@@ -3,6 +3,8 @@
 	import fullLogo from "$lib/assets/full-logo.svg";
 	import Button from "$lib/atoms/Button.svelte";
 	import fullLogoWhite from "$lib/assets/full-logo-white.svg";
+	import ruinsAvif from "$lib/assets/wasteland-ruins.avif";
+	import ruinsPng from "$lib/assets/wasteland-ruins.png";
 	import { lang } from "$lib/lang.svelte.js";
 
 	let {
@@ -16,6 +18,7 @@
 	// Progressive enhancement: the sound button only shows when JS runs
 	let footer;
 	let sound;
+	let hollow;
 	let hasJs = $state(false);
 	let soundOn = $state(false);
 	let wasteland = $state(false);
@@ -40,7 +43,10 @@
 		footer.addEventListener("pointerover", playRepair);
 		footer.addEventListener("focusin", playRepair);
 
-		return () => sound?.pause();
+		return () => {
+			sound?.pause();
+			hollow?.close();
+		};
 	});
 
 	// The footer starts intact; this button lets the world end (and restores it)
@@ -58,7 +64,47 @@
 			sound.addEventListener("timeupdate", loopAmbient);
 		}
 
-		soundOn ? sound.play() : sound.pause();
+		hollow ??= createHollow();
+
+		if (soundOn) {
+			sound.play();
+			hollow.resume();
+		} else {
+			sound.pause();
+			hollow.suspend();
+		}
+	}
+
+	// Hollow wind: noise through a narrow, sweeping filter, over a low beating drone
+	function createHollow() {
+		const context = new AudioContext();
+		const volume = new GainNode(context, { gain: 0 });
+		volume.gain.linearRampToValueAtTime(0.6, context.currentTime + 3);
+		volume.connect(context.destination);
+
+		const buffer = new AudioBuffer({ length: context.sampleRate * 2, sampleRate: context.sampleRate });
+		const samples = buffer.getChannelData(0);
+		for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+		const noise = new AudioBufferSourceNode(context, { buffer, loop: true });
+
+		const howl = new BiquadFilterNode(context, { type: "bandpass", frequency: 450, Q: 14 });
+		const sweep = new OscillatorNode(context, { frequency: 0.07 });
+		const sweepDepth = new GainNode(context, { gain: 300 });
+		const windVolume = new GainNode(context, { gain: 3 });
+		sweep.connect(sweepDepth).connect(howl.frequency);
+		noise.connect(howl).connect(windVolume).connect(volume);
+
+		const muffle = new BiquadFilterNode(context, { type: "lowpass", frequency: 180 });
+		const droneVolume = new GainNode(context, { gain: 0.25 });
+		muffle.connect(droneVolume).connect(volume);
+
+		const drones = [55, 55.7, 82.4].map(
+			(frequency) => new OscillatorNode(context, { type: "triangle", frequency }),
+		);
+		drones.forEach((drone) => drone.connect(muffle));
+
+		[noise, sweep, ...drones].forEach((source) => source.start());
+		return context;
 	}
 
 	// After the ambient part or the repair part: seek back to the start
@@ -79,6 +125,11 @@
 </script>
 
 <footer class="site-footer" data-wasteland={wasteland} bind:this={footer}>
+	<picture class="ruins">
+		<source srcset={ruinsAvif} type="image/avif" />
+		<img src={ruinsPng} alt="" width="571" height="228" loading="lazy" />
+	</picture>
+
 	<div class="footer-inner">
 		<div class="footer-brand">
 			<a href="/" class="footer-logo">
@@ -177,6 +228,12 @@
 		--color-ember: hsl(28 100% 60%);
 		--color-neon: var(--color-coral);
 		--color-toxic: hsl(80 90% 55%);
+		--color-on-accent: var(--color-navy-darkest);
+		--ash: hsl(0 0% 6%);
+		--ash-flake: hsl(0 0% 85% / 0.45);
+		--fog-color: hsl(0 0% 75% / 0.2);
+		--ruins-filter: invert(1);
+		--ruins-opacity: 0.55;
 
 		/* Same number of points, so the edge can animate from intact to torn */
 		--intact-edge: polygon(
@@ -188,7 +245,6 @@
 			38% 2.6rem, 45% 0.3rem, 52% 2rem, 60% 0.1rem, 67% 3rem, 74% 0.8rem,
 			81% 2.4rem, 88% 0.2rem, 94% 2.2rem, 100% 0.6rem, 100% 100%, 0 100%
 		);
-		--crack: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='220' fill='none' stroke='%23ff8a3d' stroke-opacity='.35' stroke-width='1.5'%3E%3Cpath d='M40 0l12 30-8 22 18 40-6 30M52 30l20 6M200 0l-6 26 14 18-10 34M208 44l18-4M290 90l-20 14-4 30 12 26M266 134l-16 8'/%3E%3C/svg%3E");
 
 		position: relative;
 		isolation: isolate;
@@ -201,18 +257,14 @@
 		background: linear-gradient(var(--color-navy-darkest), var(--color-navy-dark));
 		color: var(--color-text-primary);
 
-		/* Wasteland layer: burning edge, cracks, fire from below. Hidden until the end of the world */
+		/* Wasteland layer: a burning edge over ash. Hidden until the end of the world */
 		&::before {
 			position: absolute;
 			inset: 0;
 			z-index: -1;
 			background:
-				linear-gradient(hsl(40 100% 65%), var(--color-ember) 0.6rem, hsl(10 90% 40% / 0.6) 2.5rem, transparent 5rem),
-				var(--crack),
-				radial-gradient(ellipse 60% 70% at 15% 115%, hsl(15 100% 50% / 0.7), transparent),
-				radial-gradient(ellipse 50% 60% at 80% 115%, hsl(30 100% 50% / 0.55), transparent),
-				linear-gradient(hsl(5 50% 8%), hsl(10 60% 12%));
-			background-size: 100% 100%, 320px 220px, 100% 100%, 100% 100%, 100% 100%;
+				linear-gradient(hsl(40 100% 65%), var(--color-ember) 0.6rem, hsl(10 90% 40% / 0.5) 2.5rem, transparent 6rem),
+				var(--ash);
 			content: "";
 			opacity: 0;
 		}
@@ -224,12 +276,49 @@
 			position: absolute;
 			inset: 0 0 -180px;
 			background:
-				radial-gradient(circle, hsl(40 100% 70%) 1.5px, var(--color-ember) 2px, transparent 3.5px) 0 0 / 110px 90px,
-				radial-gradient(circle, hsl(20 100% 60% / 0.9) 1.5px, transparent 3px) 55px 40px / 170px 180px,
-				radial-gradient(circle, hsl(30 30% 75% / 0.35) 1px, transparent 2px) 20px 10px / 70px 60px;
+				radial-gradient(circle, var(--color-ember) 1.5px, transparent 3px) 55px 40px / 170px 180px,
+				radial-gradient(circle, var(--ash-flake) 1.5px, transparent 2.5px) 0 0 / 110px 90px,
+				radial-gradient(circle, var(--ash-flake) 1px, transparent 2px) 20px 10px / 70px 60px;
 			content: "";
 			opacity: 0;
 			pointer-events: none;
+		}
+	}
+
+	.ruins {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		pointer-events: none;
+		mask-image: linear-gradient(transparent 2rem, #000 7rem);
+
+		img {
+			width: calc(100% + 6rem);
+			margin-inline-start: -1rem;
+			max-width: none;
+			height: 100%;
+			object-fit: cover;
+			object-position: center 40%;
+			filter: var(--ruins-filter);
+			opacity: var(--ruins-opacity);
+		}
+
+		&::before,
+		&::after {
+			position: absolute;
+			inset: 0 -1200px 0 0;
+			background:
+				radial-gradient(ellipse 25% 40% at 25% 70%, var(--fog-color), transparent 70%),
+				radial-gradient(ellipse 18% 30% at 55% 45%, var(--fog-color), transparent 70%),
+				radial-gradient(ellipse 20% 45% at 80% 75%, var(--fog-color), transparent 70%),
+				linear-gradient(transparent 50%, var(--fog-color));
+			background-size: 1200px 100%;
+			content: "";
+		}
+
+		&::after {
+			background-position: 600px 20%;
+			opacity: 0.8;
 		}
 	}
 
@@ -238,7 +327,8 @@
 		clip-path: var(--torn-edge);
 
 		&::before,
-		&::after {
+		&::after,
+		.ruins {
 			opacity: 1;
 		}
 
@@ -292,6 +382,19 @@
 		.footer-bottom p::after {
 			content: " ▌";
 			color: var(--color-neon);
+		}
+
+		@media (prefers-color-scheme: light) {
+			--color-text-primary: var(--color-navy-darkest);
+			--text-color-accent: var(--color-navy-dark);
+			--color-on-accent: var(--white);
+			--color-ember: hsl(18 85% 35%);
+			--color-neon: hsl(350 70% 38%);
+			--ash: hsl(0 0% 88%);
+			--ash-flake: hsl(0 0% 25% / 0.35);
+			--fog-color: hsl(0 0% 100% / 0.6);
+			--ruins-filter: none;
+			--ruins-opacity: 0.6;
 		}
 	}
 
@@ -459,7 +562,7 @@
 			&:focus-visible,
 			&[aria-pressed="true"] {
 				background: var(--color-neon);
-				color: var(--color-navy-darkest);
+				color: var(--color-on-accent);
 			}
 
 			&:focus-visible {
@@ -482,7 +585,7 @@
 			&:hover,
 			&:focus-visible {
 				background: var(--color-ember);
-				color: var(--color-navy-darkest);
+				color: var(--color-on-accent);
 			}
 
 			&:focus-visible {
@@ -490,14 +593,14 @@
 			}
 
 			&[aria-pressed="true"] {
-				border-color: var(--color-blue-lightest);
+				border-color: var(--text-color-accent);
 				background: transparent;
-				color: var(--color-blue-lightest);
+				color: var(--text-color-accent);
 
 				&:hover,
 				&:focus-visible {
-					background: var(--color-blue-lightest);
-					color: var(--color-navy-darkest);
+					background: var(--text-color-accent);
+					color: var(--color-on-accent);
 				}
 			}
 		}
@@ -550,6 +653,20 @@
 				animation: embers 6s linear infinite;
 			}
 
+			.ruins {
+				img {
+					animation: drift 30s ease-in-out infinite alternate;
+				}
+
+				&::before {
+					animation: fog 70s linear infinite;
+				}
+
+				&::after {
+					animation: fog 110s linear infinite reverse;
+				}
+			}
+
 			.brand-title {
 				animation: glitch 3.5s steps(1) infinite;
 			}
@@ -569,6 +686,37 @@
 
 		.wasteland-toggle:not([aria-pressed="true"]):hover {
 			animation: rattle 0.2s linear infinite;
+		}
+
+		.ruins {
+			transition: opacity 1.2s ease;
+		}
+
+		/* Progressive enhancement: scroll-driven animations are not widely available yet */
+		@supports (animation-timeline: view()) {
+			.ruins {
+				animation: rise linear both;
+				animation-timeline: view();
+				animation-range: entry 0% cover 50%;
+			}
+		}
+	}
+
+	@keyframes drift {
+		to {
+			translate: -4rem 0;
+		}
+	}
+
+	@keyframes fog {
+		to {
+			translate: -1200px 0;
+		}
+	}
+
+	@keyframes rise {
+		from {
+			translate: 0 30%;
 		}
 	}
 
