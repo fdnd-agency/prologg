@@ -266,42 +266,61 @@ button {
     h3,
     dt,
     dd,
-    p {
-        @supports (animation-timeline: view()) {
-            --text-gradient-from: hsl(0 0% 80%);
+    p,
+    span {
+        @media (prefers-reduced-motion: no-preference) {
+            @supports (animation-timeline: view()) {
+                --text-gradient-from: hsl(0 0% 80%);
 
-            animation-name: --text-scroll-animation;
-            animation-timing-function: linear;
-            animation-timeline: view();
-            animation-range-start: 100px;
-            animation-range-end: 300px;
-            animation-fill-mode: forwards;
-            color: transparent;
-            background-image: linear-gradient(90deg, var(--text-color-primary) 50%, var(--text-gradient-from) 50%);
-            background-size: 200% 100%;
-            background-position: 100% 0;
-            opacity: 0;
+                animation-name: --text-scroll-animation;
+                animation-timing-function: linear;
+                animation-timeline: view();
+                animation-range-start: 100px;
+                animation-range-end: 300px;
+                animation-fill-mode: forwards;
+                color: transparent;
+                background-image: linear-gradient(90deg, var(--text-color-primary) 50%, var(--text-gradient-from) 50%);
+                background-size: 200% 100%;
+                background-position: 100% 0;
+                opacity: 0;
+                background-clip: text;
+                -webkit-background-clip: text;
+                scale: 0.9;
+                transform-origin: 0%;
 
-            -webkit-background-clip: text;
-            background-clip: text;
-
-            @media (prefers-color-scheme: dark) {}
+                @media (prefers-color-scheme: dark) {}
+            }
         }
     }
 
-    dt,
-    dd {
+    @media (prefers-reduced-motion: no-preference) {
         @supports (animation-timeline: view()) {
 
-            animation-range-start: calc(sibling-index() * 50px + 50px);
-            animation-range-end: calc(sibling-index() * 50px + 150px);
+            dt,
+            dd {
+                scale: 1;
+            }
+
+            dt {
+                animation-range-start: calc(sibling-index() * 80px + 150px);
+                animation-range-end: calc(sibling-index() * 80px + 300px);
+            }
+
+            dd {
+                animation-range-start: calc(sibling-index() * 80px + 50px);
+                animation-range-end: calc(sibling-index() * 80px + 150px);
+            }
         }
     }
 }
 
 @keyframes --text-scroll-animation {
-    to {
+    100% {
         background-position: 0% 0;
         opacity: 1;
+        scale: 1;
     }
 }
+
+
+/* Gebruikt: Sibling-index, Scroll driven animation op view() timeline */
