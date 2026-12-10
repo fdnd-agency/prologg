@@ -1,5 +1,5 @@
 <script>
-    // variant: "neutral", "active" (pulsing dot) or "done" (check mark)
+    // variant: "neutral", "active" (pulsing dot), "recording" (red pulsing dot) or "done" (check mark)
     let { label, variant = "neutral" } = $props();
 </script>
 
@@ -35,6 +35,10 @@
             --color-status: var(--color-status-active);
         }
 
+        &.recording {
+            --color-status: var(--alert-color);
+        }
+
         &.done {
             --color-status: var(--color-status-done);
 
@@ -52,7 +56,7 @@
         @media (prefers-reduced-motion: no-preference) {
             transition: color 0.2s ease, background-color 0.2s ease;
 
-            &.active::before {
+            &:is(.active, .recording)::before {
                 animation: pulse 2s ease-out infinite;
             }
         }

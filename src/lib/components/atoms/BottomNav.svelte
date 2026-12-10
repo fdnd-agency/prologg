@@ -28,7 +28,8 @@
                     href={link.to}
                     style:--icon={link.icon}
                     style:view-transition-name="nav-link-{link.text.toLowerCase()}"
-                    aria-current={page.url.pathname === link.to
+                    aria-current={page.url.pathname === link.to ||
+                    page.url.pathname.startsWith(`${link.to}/`)
                         ? "page"
                         : undefined}
                 >
