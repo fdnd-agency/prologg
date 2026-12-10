@@ -37,9 +37,9 @@
     .wrapper {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: repeat(2, max-content);
+        grid-template-rows: repeat(2, 11rem);
         gap: var(--space-md);
-        max-width: 21rem;
+        max-width: 23rem;
     }
 
     .clock {

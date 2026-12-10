@@ -137,13 +137,13 @@
         --text-color-secondary: var(--color-navy-darkest);
         --text-color-accent: var(--color-blue-lightest);
         --text-color-big: var(--color-blue-lightest);
-        --color-text-primary: var(--white);
+        --text-color-primary: var(--white);
         --color-text-secondary: var(--color-blue-lightest);
         --alert-color: var(--color-coral);
         --color-status-active: var(--color-mint-light);
         --color-status-done: var(--color-blue-light);
 
-        --filter-shadow-card: drop-shadow(0px 0px 15px #2020209f);
+        --filter-shadow-card: drop-shadow(0px 0px 15px #030C16);
         --border-usp: 1px solid color-mix(in srgb, var(--white) 25%, transparent);
 
         img {
