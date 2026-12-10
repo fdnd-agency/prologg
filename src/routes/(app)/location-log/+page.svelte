@@ -1,8 +1,51 @@
+<script>
+    import { onMount } from "svelte";
+    import "leaflet/dist/leaflet.css";
+
+    let mapElement;
+    let map;
+
+    // vaste plek (Wibautstraat 2-4), in de volgende stap de echte locatie
+    const startPosition = [52.3597, 4.9087];
+
+    onMount(() => {
+        // leaflet gebruikt `window`, dus pas in de browser laden (niet op de server)
+        import("leaflet").then(({ default: L }) => {
+            map = L.map(mapElement, {
+                center: startPosition,
+                zoom: 15,
+                zoomControl: false
+            });
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: "&copy; OpenStreetMap contributors"
+            }).addTo(map);
+
+            // markerkleur uit app.css halen
+            const markerColor = getComputedStyle(mapElement).getPropertyValue("--alert-color");
+
+            marker = L.circleMarker(startPosition, {
+                radius: 9,
+                color: "#fff",
+                weight: 3,
+                fillColor: markerColor,
+                fillOpacity: 1
+            }).addTo(map);
+        });
+
+        // map opruimen als je de pagina verlaat
+        return () => map?.remove();
+    });
+</script>
+
 <svelte:head>
     <title>Locationlog | Prologg</title>
 </svelte:head>
 
 <section class="location-log">
+    <div class="map" bind:this={mapElement}></div>
+
     <header class="topbar">
         <h1>Locationlog</h1>
         <button type="button" class="icon-button" title="Hide location">
@@ -33,12 +76,18 @@
 
 <style>
     .location-log {
+        position: relative;
         min-height: 100dvh;
         display: grid;
         grid-template-rows: auto auto 1fr;
         gap: var(--space-md);
         padding-bottom: var(--space-xl);
-        background-color: var(--background-color-primary); /* tijdelijk */
+    }
+
+    .map {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
     }
 
     .topbar {
