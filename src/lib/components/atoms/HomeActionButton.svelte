@@ -10,8 +10,9 @@
 <style>
     .home-action-button {
         display: flex;
-        flex-direction: column;
         justify-content: space-between;
+        align-items: center;
+        flex-direction: row-reverse;
         padding: var(--space-md);
         border-radius: var(--radius-card);
         background-color: var(--color-background-card);
@@ -20,6 +21,13 @@
         filter: var(--filter-shadow-card);
         text-align: left;
         font-weight: 600;
+
+        @media (width > 24em) {
+            display: flex;
+            flex-direction: column;
+            align-items: start;
+        }
+
         .icon {
             display: grid;
             place-items: center;

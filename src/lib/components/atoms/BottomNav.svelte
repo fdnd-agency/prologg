@@ -52,15 +52,20 @@
         ul {
             display: flex;
             justify-content: center;
-            gap: var(--space-md);
+            gap: var(--space-xs);
             list-style: none;
             padding: var(--space-sm) var(--space-xl);
             border-radius: 32px;
             background-color: var(--background-color-secondary);
             filter: var(--filter-shadow-card);
-            width: 90%;
+            width: 85%;
             max-width: 20rem;
             flex-wrap: wrap;
+
+            @media (width > 24em) {
+                width: 90%;
+                gap: var(--space-sm);
+            }
 
             li {
                 a {

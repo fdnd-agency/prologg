@@ -1,6 +1,5 @@
 <script>
     import { enhance } from "$app/forms";
-    import TimeClock from "$lib/components/molecules/TimeClock.svelte";
     import EmergencyButton from "$lib/components/molecules/EmergencyButton.svelte";
     import HomeActionButton from "../../lib/components/atoms/HomeActionButton.svelte";
 
@@ -21,7 +20,6 @@
     </header>
 
     <div class="wrapper">
-        <TimeClock clockedInAt={data.clockedInAt} result={form} />
         <EmergencyButton />
         <HomeActionButton
             link="/evidence/clocking/tracking"
@@ -49,11 +47,17 @@
 
 <style>
     .wrapper {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: repeat(2, 11rem);
+        display: flex;
+        flex-direction: column;
         gap: var(--space-md);
-        max-width: 23rem;
+
+        @media (width > 24em) {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 11rem);
+            gap: var(--space-md);
+            max-width: 23rem;
+        }
     }
 
     .clock {
