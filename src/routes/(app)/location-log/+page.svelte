@@ -30,3 +30,122 @@
         <p>Start to log every 5 minutes</p>
     </div>
 </section>
+
+<style>
+    .location-log {
+        min-height: 100dvh;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: var(--space-md);
+        padding-bottom: var(--space-xl);
+        background-color: var(--background-color-primary); /* tijdelijk */
+    }
+
+    .topbar {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding: var(--space-sm) var(--space-md);
+        background-color: var(--background-color-secondary);
+
+        h1 {
+            grid-column: 2;
+            font-size: var(--font-size-body);
+        }
+    }
+
+    .icon-button {
+        justify-self: end;
+        display: grid;
+        place-items: center;
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+        border: none;
+        background: transparent;
+        color: var(--color-text-primary);
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 3px solid var(--color-background-accent);
+            outline-offset: 3px;
+        }
+    }
+
+    .status {
+        display: grid;
+        gap: var(--space-xs);
+        margin-inline: var(--space-md);
+        padding: var(--space-md);
+        border-radius: var(--radius-card);
+        background-color: var(--background-color-secondary);
+        color: light-dark(var(--text-color-primary), var(--color-text-secondary));
+        filter: var(--filter-shadow-card);
+
+        /* groter scherm: article niet meer over de hele breedte */
+        @media (min-width: 768px) {
+            justify-self: start;
+            inline-size: 24rem;
+            margin-inline: var(--space-lg);
+        }
+
+        time {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        p {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+    }
+
+    .start {
+        padding-bottom: var(--space-xxl); /* tijdelijke ruimte voor de bottomnav */
+        align-self: end;
+        justify-self: center;
+        display: grid;
+        justify-items: center;
+        gap: var(--space-sm);
+
+        button {
+            inline-size: 6rem;
+            aspect-ratio: 1;
+            border: 4px solid var(--white);
+            border-radius: 50%;
+            background: linear-gradient( 90deg,
+                rgba(169, 54, 41, 1) 0%,
+                rgba(253, 115, 97, 1) 100%);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            text-transform: uppercase;
+            filter: var(--filter-shadow-card);
+            cursor: pointer;
+            color: var(--white);
+
+            @media (min-width: 768px) {
+                inline-size: 7.5rem;
+                font-size: 1.25rem;
+            }
+
+            &:active {
+                scale: 0.96;
+            }
+
+            &:focus-visible {
+                outline: 3px solid var(--color-background-accent);
+                outline-offset: 4px;
+            }
+        }
+
+        p {
+            padding: var(--space-xs) var(--space-md);
+            border-radius: 999px;
+            background-color: var(--color-background-button-light);
+            color: var(--text-color-button);
+            font-size: 0.8rem;
+            filter: var(--filter-shadow-card-sm);
+        }
+    }
+</style>
