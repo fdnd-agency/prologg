@@ -2,6 +2,7 @@
     import { enhance } from "$app/forms";
     import TimeClock from "$lib/components/molecules/TimeClock.svelte";
     import EmergencyButton from "$lib/components/molecules/EmergencyButton.svelte";
+    import RecordVoiceButton from "$lib/components/molecules/RecordVoiceButton.svelte";
 
     let { data, form } = $props();
 
@@ -20,6 +21,7 @@
     </header>
 
     <div class="wrapper">
+        <RecordVoiceButton />
         <TimeClock clockedInAt={data.clockedInAt} result={form} />
         <EmergencyButton />
     </div>
