@@ -6,7 +6,7 @@ export const actions = {
         const formData = await request.formData();
         const audio = formData.get('audio');
 
-        // geen bestand of een leeg bestand? dan valt er niks op te slaan
+        // geen opname of geen audio? dan niks opslaan
         if (!(audio instanceof File) || audio.size === 0) {
             return fail(400, { error: 'There is no recording to save. Record a voice memo first.' });
         }
@@ -15,7 +15,7 @@ export const actions = {
             return fail(400, { error: 'This file is not a voice memo.' });
         }
 
-        // TODO: naar GlobaLeaks sturen in plaats van in de array zetten
+        // TODO: naar GlobaLeaks sturen
         recordings.push({
             id: crypto.randomUUID(),
             number: locals.number,
@@ -26,8 +26,8 @@ export const actions = {
             createdAt: new Date().toISOString()
         });
 
-        // tijdelijk: zo zie je in de terminal (npm run dev) dat hij echt is opgeslagen
-        console.log(`Voice memo saved (${audio.size} bytes), ${recordings.length} in total`);
+        // check in de terminal of hij is opgeslagen
+        console.log(`Voice memo saved, ${recordings.length} in total`);
 
         return { saved: true };
     }

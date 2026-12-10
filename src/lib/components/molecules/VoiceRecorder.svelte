@@ -41,6 +41,19 @@
     // de opname zelf, pas klaar na recorder.onstop
     let audioBlob = $state(null);
     let isUploading = $state(false);
+    // daarmee kan <audio> de opname afspelen
+    let audioUrl = $state(null);
+
+    // nieuwe opname? dan de oude url opruimen
+    $effect(() => {
+        if (!audioBlob) {
+            audioUrl = null;
+            return;
+        }
+        const url = URL.createObjectURL(audioBlob);
+        audioUrl = url;
+        return () => URL.revokeObjectURL(url);
+    });
 
     // window bestaat alleen in de browser, daarom in $effect (draait niet op de server)
     // geen MediaRecorder (geen js, oude browser, geen https)? dan zie je alleen een melding
@@ -144,6 +157,14 @@
         <button type="button" onclick={toggleRecording}>
             <span>{texts.button}</span>
         </button>
+
+        <!-- terugluisteren, controls geeft de play-knop van de browser -->
+        {#if audioUrl && status !== "recording"}
+            <figure>
+                <figcaption>Listen to your recording</figcaption>
+                <audio controls src={audioUrl}></audio>
+            </figure>
+        {/if}
 
         {#if status === "recorded" && audioBlob}
             <form
@@ -263,6 +284,22 @@
                 &:active::before {
                     scale: 0.95;
                 }
+            }
+        }
+
+        figure {
+            display: grid;
+            justify-items: center;
+            gap: var(--space-sm);
+            inline-size: min(100%, 20rem);
+
+            figcaption {
+                font-size: 0.875rem;
+                color: var(--color-muted);
+            }
+
+            audio {
+                inline-size: 100%;
             }
         }
 
