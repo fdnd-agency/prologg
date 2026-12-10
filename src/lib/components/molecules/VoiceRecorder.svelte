@@ -1,4 +1,6 @@
 <script>
+    import { enhance } from "$app/forms";
+    import Button from "$lib/components/atoms/Button.svelte";
     import Duration from "$lib/components/atoms/Duration.svelte";
     import ErrorMessage from "$lib/components/atoms/ErrorMessage.svelte";
     import StatusBadge from "$lib/components/atoms/StatusBadge.svelte";
@@ -9,6 +11,7 @@
         idle: { badge: "Ready", button: "Start recording" },
         recording: { badge: "Recording", variant: "recording", button: "Stop recording" },
         recorded: { badge: "Recorded", variant: "done", button: "Record again" },
+        saved: { badge: "Saved", variant: "done", button: "Record new memo" },
     };
 
     // foutmeldingen van de microfoon, error.name is een van deze
@@ -35,6 +38,9 @@
     let timerInterval = null;
 
     let recorder = null;
+    // de opname zelf, pas klaar na recorder.onstop
+    let audioBlob = $state(null);
+    let isUploading = $state(false);
 
     // window bestaat alleen in de browser, daarom in $effect (draait niet op de server)
     // geen MediaRecorder (geen js, oude browser, geen https)? dan zie je alleen een melding
@@ -61,6 +67,7 @@
 
     async function startRecording() {
         errorMessage = null;
+        audioBlob = null;
 
         // vraagt de eerste keer om toestemming voor de microfoon
         // geweigerd = error, dan laten we zien hoe je het aanzet en stopt het hier
@@ -73,11 +80,15 @@
 
         recorder = new MediaRecorder(stream);
 
+        // de browser geeft de audio in stukjes, die plakken we na het stoppen aan elkaar
+        const chunks = [];
+        recorder.ondataavailable = (event) => chunks.push(event.data);
+
         // gaat af na recorder.stop()
         // microfoon uit, anders blijft de browser laten zien dat hij aan staat
-        // TODO: opslaan en terugluisteren komen later, nu doen we nog niks met de audio
         recorder.onstop = () => {
             stream.getTracks().forEach((track) => track.stop());
+            audioBlob = new Blob(chunks, { type: recorder.mimeType });
         };
 
         recorder.start();
@@ -95,6 +106,29 @@
         recorder.stop();
         status = "recorded";
     }
+
+    // de opname zit niet in een input, dus die stoppen we zelf in de formData
+    function handleUpload({ formData, cancel }) {
+        if (isUploading || !audioBlob) return cancel();
+
+        isUploading = true;
+        errorMessage = null;
+        // extensie uit het type halen, bv. audio/webm;codecs=opus -> webm
+        const extension = audioBlob.type.split(/[/;]/)[1] || "webm";
+        formData.set("audio", audioBlob, `voice-memo.${extension}`);
+
+        return async ({ result }) => {
+            if (result.type === "success") {
+                status = "saved";
+            } else if (result.type === "failure") {
+                errorMessage = result.data?.error;
+            } else {
+                errorMessage =
+                    "Something went wrong. Check your connection and try again.";
+            }
+            isUploading = false;
+        };
+    }
 </script>
 
 <!-- data-status: daarmee verandert de knop (css) -->
@@ -110,6 +144,19 @@
         <button type="button" onclick={toggleRecording}>
             <span>{texts.button}</span>
         </button>
+
+        {#if status === "recorded" && audioBlob}
+            <form
+                method="POST"
+                action="?/upload"
+                enctype="multipart/form-data"
+                use:enhance={handleUpload}
+            >
+                <Button type="submit">
+                    {isUploading ? "Saving…" : "Save recording"}
+                </Button>
+            </form>
+        {/if}
     {:else}
         <p>To record, use a browser with JavaScript turned on.</p>
     {/if}
@@ -118,7 +165,11 @@
         <ErrorMessage>{errorMessage}</ErrorMessage>
     {/if}
 
-    <p>Not saved yet: your recording is gone when you leave this page.</p>
+    {#if status === "saved"}
+        <p>Your recording is saved.</p>
+    {:else}
+        <p>Not saved yet: your recording is gone when you leave this page.</p>
+    {/if}
 </article>
 
 <style>
@@ -152,7 +203,7 @@
         }
 
         /* cirkel en icoon op dezelfde plek (grid-area), tekst eronder */
-        button {
+        > button {
             display: grid;
             grid-template-areas: "circle" "label";
             justify-items: center;
@@ -228,13 +279,13 @@
             color: var(--text-color-big);
         }
 
-        button::after {
+        > button::after {
             inline-size: 1.5rem;
             border-radius: 0.25rem;
         }
 
         @media (prefers-reduced-motion: no-preference) {
-            button::before {
+            > button::before {
                 animation: pulse 1.6s ease-in-out infinite;
             }
         }
