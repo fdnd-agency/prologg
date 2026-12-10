@@ -267,20 +267,20 @@ button {
     dt,
     dd,
     p {
-        animation-name: --text-scroll-animation;
-        animation-timing-function: linear;
-        animation-timeline: view();
-        animation-range-start: 100px;
-        animation-range-end: 300px;
-
         @supports (animation-timeline: view()) {
             --text-gradient-from: hsl(0 0% 80%);
 
+            animation-name: --text-scroll-animation;
+            animation-timing-function: linear;
+            animation-timeline: view();
+            animation-range-start: 100px;
+            animation-range-end: 300px;
             animation-fill-mode: forwards;
             color: transparent;
             background-image: linear-gradient(90deg, var(--text-color-primary) 50%, var(--text-gradient-from) 50%);
             background-size: 200% 100%;
             background-position: 100% 0;
+            opacity: 0;
 
             -webkit-background-clip: text;
             background-clip: text;
@@ -288,10 +288,20 @@ button {
             @media (prefers-color-scheme: dark) {}
         }
     }
+
+    dt,
+    dd {
+        @supports (animation-timeline: view()) {
+
+            animation-range-start: calc(sibling-index() * 50px + 50px);
+            animation-range-end: calc(sibling-index() * 50px + 150px);
+        }
+    }
 }
 
 @keyframes --text-scroll-animation {
     to {
         background-position: 0% 0;
+        opacity: 1;
     }
 }
