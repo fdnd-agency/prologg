@@ -38,6 +38,17 @@
 		color: white;
 	}
 
+	span:popover-open {
+		animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	@keyframes pop {
+		from {
+			opacity: 0;
+			scale: 0.5;
+		}
+	}
+
 	@supports (color: contrast-color(red)) {
 		span {
 			color: contrast-color(var(--color-navy-dark));
