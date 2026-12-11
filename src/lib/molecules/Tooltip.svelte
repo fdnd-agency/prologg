@@ -2,8 +2,8 @@
 	let { term, text } = $props();
 </script>
 
-<button popovertarget="tooltip" interestfor="tooltip" aria-describedby="tooltip">{term}</button>
-<span id="tooltip" popover role="tooltip">{text}</span>
+<button popovertarget="tooltip" interestfor="tooltip">{term}</button>
+<span id="tooltip" popover>{text}</span>
 
 <style>
 	button {
@@ -24,11 +24,12 @@
 
 	span {
 		position-area: bottom;
-		margin: 0.5rem;
+		margin: 1.25rem;
 		max-width: 20rem;
 		padding: 1rem;
 		border: 0;
 		border-radius: 1rem;
+		overflow: visible; /* anders wordt het staartje weggeknipt */
 		background:
 			linear-gradient(217deg, var(--color-coral), transparent 70.71%),
 			linear-gradient(336deg, var(--color-navy-dark), transparent 70.71%),
@@ -41,5 +42,17 @@
 		span {
 			color: contrast-color(var(--color-navy-dark));
 		}
+	}
+
+	span::before {
+		content: '';
+		position: absolute;
+		bottom: 100%;
+		inset-inline: 0;
+		margin-inline: auto;
+		width: 1.5rem;
+		height: 0.75rem;
+		background: inherit;
+		clip-path: shape(from 50% 0, line to 100% 100%, line to 0 100%, close);
 	}
 </style>
