@@ -2,17 +2,24 @@
 	let { term, text } = $props();
 </script>
 
-<button popovertarget="tooltip" interestfor="tooltip">{term}</button>
-<span id="tooltip" popover>{text}</span>
+<button popovertarget="tooltip" interestfor="tooltip" aria-describedby="tooltip">{term}</button>
+<span id="tooltip" popover role="tooltip">{text}</span>
 
 <style>
 	button {
+		font: inherit;
 		color: inherit;
 		background: none;
 		border: 0;
 		padding: 0;
 		cursor: alias;
 		text-decoration: underline dotted;
+		text-underline-offset: 0.2em;
+	}
+
+	button:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
 	}
 
 	span {
@@ -22,11 +29,17 @@
 		padding: 1rem;
 		border: 0;
 		border-radius: 1rem;
-		background: 
-		  	linear-gradient(217deg, var(--color-coral), transparent 70.71%),
-  			linear-gradient(336deg, var(--color-navy-dark), transparent 70.71%),
-    		linear-gradient(127deg, var(--color-green), transparent 70.71%)
-			;
-		color: contrast-color(var(--color-coral), var(--color-navy-dark));
+		background:
+			linear-gradient(217deg, var(--color-coral), transparent 70.71%),
+			linear-gradient(336deg, var(--color-navy-dark), transparent 70.71%),
+			linear-gradient(127deg, var(--color-green), transparent 70.71%),
+			var(--color-navy-dark);
+		color: white;
+	}
+
+	@supports (color: contrast-color(red)) {
+		span {
+			color: contrast-color(var(--color-navy-dark));
+		}
 	}
 </style>
