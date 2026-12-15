@@ -85,7 +85,7 @@
 
     <article class="status">
         <time datetime="2026-11-10T08:01">Monday 10 November 08:01</time>
-        <h2>Enable location</h2>
+        <h1>Enable location</h1>
         <p>
             <svg viewBox="0 0 24 24" width="14" height="14">
                 <path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="2" />
@@ -100,7 +100,7 @@
 
     <div class="start">
         <button type="button">Start</button>
-        <p>Start to log every 5 minutes</p>
+        <p>Logs every <strong>5 minutes</strong></p>
     </div>
 </section>
 
@@ -109,9 +109,9 @@
         position: relative;
         min-height: 100dvh;
         display: grid;
-        grid-template-rows: auto auto 1fr;
+        grid-template-rows: auto 1fr;
         gap: var(--space-md);
-        padding-bottom: var(--space-xl);
+        padding-block: var(--space-md);
     }
 
     .map {
@@ -138,7 +138,10 @@
             margin-inline: var(--space-lg);
         }
 
-        h2 {
+        h1 {
+            margin-block: 0.5rem;
+            font-size: clamp(1.5rem, 1.2955rem + 0.9091vw, 2rem);
+            line-height: 0.95;
             color: inherit;
         }
 
@@ -156,7 +159,7 @@
     }
 
     .start {
-        padding-bottom: var(--space-xxl); /* tijdelijke ruimte voor de bottomnav */
+        padding-bottom: var(--nav-space);
         align-self: end;
         justify-self: center;
         display: grid;
@@ -194,12 +197,16 @@
         }
 
         p {
-            padding: var(--space-xs) var(--space-md);
+            padding: var(--space-sm) var(--space-md);
             border-radius: 999px;
             background-color: var(--color-background-button-light);
             color: var(--text-color-button);
-            font-size: 0.8rem;
+            font-size: .9rem;
             filter: var(--filter-shadow-card-sm);
+
+            strong {
+                font-size: 1rem;
+            }
         }
     }
 </style>
