@@ -4,7 +4,7 @@
 
     let mapElement;
     let map;
-    let address = $state("Searching…");
+    let address = $state("");
 
     // startpunt van de kaart tot de echte locatie bekend is (Wibautstraat 2-4)
     const startPosition = [52.3597, 4.9087];
@@ -29,6 +29,9 @@
     `;
 
     onMount(() => {
+        // pas tonen als JavaScript werkt, anders blijft "Searching…" staan
+        address = "Searching…";
+
         // leaflet gebruikt `window`, dus pas in de browser laden (niet op de server)
         import("leaflet").then(({ default: L }) => {
             map = L.map(mapElement, {
@@ -98,7 +101,10 @@
                 <path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="2" />
                 <circle cx="12" cy="10" r="2.5" fill="currentColor" />
             </svg>
-            Now: {address}
+            <span>
+                Now: {address}
+                <noscript>location is not available</noscript>
+            </span>
         </p>
     </article>
 
@@ -122,6 +128,7 @@
         position: absolute;
         inset: 0;
         z-index: -1;
+        background-color: var(--color-background-dark); /* zichtbaar zolang de kaart niet geladen is */
     }
 
     .topbar {
