@@ -63,7 +63,6 @@
             flex-wrap: wrap;
 
             @media (width > 24em) {
-                width: 90%;
                 gap: var(--space-sm);
             }
 

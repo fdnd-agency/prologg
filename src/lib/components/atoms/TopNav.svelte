@@ -40,6 +40,11 @@
             );
             filter: var(--filter-shadow-card);
             border-radius: 0 0 8px 8px;
+            place-content: center;
+
+            @media (width > 24em) {
+                grid-template-columns: repeat(3, 6em);
+            }
 
             li {
                 &:nth-of-type(1) {
