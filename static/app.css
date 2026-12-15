@@ -126,6 +126,7 @@
 
     /* ruimte onderin voor de vaste navigatie */
     --nav-space: 7rem;
+    --top-nav-space: 4rem;
 
     --radius-card: 12px;
 
