@@ -34,19 +34,19 @@
             map = L.map(mapElement, {
                 center: startPosition,
                 zoom: 15,
-                zoomControl: false
+                zoomControl: false,
+                attributionControl: false
             });
 
             L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                maxZoom: 19,
-                attribution: "&copy; OpenStreetMap contributors"
+                maxZoom: 19
             }).addTo(map);
 
             const pinIcon = L.divIcon({
                 className: "pin",
                 html: markerSvg,
-                iconSize: [32, 40],   // breedte, hoogte
-                iconAnchor: [16, 40]  // punt van de pin: midden onderaan
+                iconSize: [27, 41],    // breedte, hoogte
+                iconAnchor: [13.5, 35] // punt van de pin
             });
 
             const marker = L.marker(startPosition, {
@@ -217,7 +217,7 @@
             }
 
             &:focus-visible {
-                outline: 3px solid var(--color-background-accent);
+                outline: 3px solid var(--alert-color);
                 outline-offset: 4px;
             }
         }
