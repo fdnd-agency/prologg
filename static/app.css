@@ -54,6 +54,7 @@
     color-scheme: light dark;
 
     /* Colors (niet direct gebruiken in componenten) */
+    --color-navy: hsl(232 47% 24%); /* #202859 uit figma */
     --color-navy-darkest: hsl(212 76% 5%);
     --color-navy-dark: hsl(212 76% 10%);
     --color-blue-light: hsl(213 78% 79%);
@@ -77,6 +78,7 @@
     --color-background-dark: hsl(0 0% 0%);
     --color-background-card: var(--white);
     --color-background-card-alt: var(--background-color-primary);
+    --color-background-card-dark: var(--color-navy);
     --color-background-button: var(--color-green);
     --color-background-button-alt: var(--background-color-primary);
     --color-background-button-light: var(--white);
@@ -131,6 +133,7 @@
         --color-background-accent: var(--color-blue-light);
         --color-background-card: var(--color-navy-darkest);
         --color-background-card-alt: var(--color-navy-dark);
+        --color-background-card-dark: var(--background-color-secondary);
         --color-background-button: var(--color-green-light);
         --color-background-button-alt: var(--white);
 

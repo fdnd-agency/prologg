@@ -167,8 +167,8 @@
         margin-inline: var(--space-md);
         padding: var(--space-md);
         border-radius: var(--radius-card);
-        background-color: var(--background-color-secondary);
-        color: light-dark(var(--text-color-primary), var(--color-text-secondary));
+        background-color: var(--color-background-card-dark);
+        color: var(--white);
         filter: var(--filter-shadow-card);
 
         /* groter scherm: article niet meer over de hele breedte */
@@ -176,6 +176,10 @@
             justify-self: start;
             inline-size: 24rem;
             margin-inline: var(--space-lg);
+        }
+
+        h2 {
+            color: inherit;
         }
 
         time {
