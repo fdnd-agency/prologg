@@ -83,16 +83,6 @@
 <section class="location-log">
     <div class="map" bind:this={mapElement}></div>
 
-    <header class="topbar">
-        <h1>Locationlog</h1>
-        <button type="button" class="icon-button" title="Hide location">
-            <svg viewBox="0 0 24 24" width="22" height="22">
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" />
-                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
-            </svg>
-        </button>
-    </header>
-
     <article class="status">
         <time datetime="2026-11-10T08:01">Monday 10 November 08:01</time>
         <h2>Enable location</h2>
@@ -129,36 +119,6 @@
         inset: 0;
         z-index: -1;
         background-color: var(--color-background-dark); /* zichtbaar zolang de kaart niet geladen is */
-    }
-
-    .topbar {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: center;
-        padding: var(--space-sm) var(--space-md);
-        background-color: var(--background-color-secondary);
-
-        h1 {
-            grid-column: 2;
-            font-size: var(--font-size-body);
-        }
-    }
-
-    .icon-button {
-        justify-self: end;
-        display: grid;
-        place-items: center;
-        min-inline-size: 2.75rem;
-        min-block-size: 2.75rem;
-        border: none;
-        background: transparent;
-        color: var(--color-text-primary);
-        cursor: pointer;
-
-        &:focus-visible {
-            outline: 3px solid var(--color-background-accent);
-            outline-offset: 3px;
-        }
     }
 
     .status {
