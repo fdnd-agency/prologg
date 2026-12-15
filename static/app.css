@@ -89,6 +89,7 @@
     --text-color-accent: hsl(240 6% 29%);
     --text-color-button: var(--color-navy-darkest);
     --text-color-big: var(--color-navy-darkest);
+    --color-muted: color-mix(in srgb, currentColor 65%, transparent);
 
     --card-text: var(--text-color-primary);
 
@@ -123,7 +124,14 @@
     --space-sm: 0.5rem;
     --space-xs: 0.25rem;
 
+    /* ruimte onderin voor de vaste navigatie */
+    --nav-space: 7rem;
+
     --radius-card: 12px;
+
+    /* ACTION BUTTONS (opnemen, start tracking) */
+    --action-button-size: 5.5rem;
+    --icon-size: 1.75rem;
 }
 
 @media (prefers-color-scheme: dark) {

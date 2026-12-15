@@ -204,13 +204,12 @@
         gap: var(--space-sm);
 
         button {
-            inline-size: 6rem;
+            inline-size: var(--action-button-size);
+            font-size: 1.04rem;
             aspect-ratio: 1;
             border: 4px solid var(--white);
             border-radius: 50%;
-            background: linear-gradient( 90deg,
-                rgba(169, 54, 41, 1) 0%,
-                rgba(253, 115, 97, 1) 100%);
+            background:  var(--gradient-record);
             font-family: var(--font-heading);
             font-weight: 700;
             text-transform: uppercase;
@@ -219,8 +218,9 @@
             color: var(--white);
 
             @media (min-width: 768px) {
-                inline-size: 7.5rem;
+                inline-size: 7rem;
                 font-size: 1.25rem;
+                transition: .3s ease-in-out;
             }
 
             &:active {
