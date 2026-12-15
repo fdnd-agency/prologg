@@ -15,7 +15,10 @@
             rgba(169, 54, 41, 1) 0%,
             rgba(253, 115, 97, 1) 100%
         );
-        color: var(--text-color-secondary);
+        color: light-dark(
+            var(--text-color-secondary),
+            var(--text-color-primary)
+        );
         text-align: left;
         border-radius: var(--radius-card);
         padding: var(--space-md);
@@ -36,6 +39,11 @@
 
         p:last-of-type {
             align-self: end;
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--color-background-accent);
+            outline-offset: 3px;
         }
     }
 </style>
