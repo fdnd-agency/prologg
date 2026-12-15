@@ -4,9 +4,22 @@
 
     let mapElement;
     let map;
+    let address = $state("Searching…");
 
-    // vaste plek (Wibautstraat 2-4), in de volgende stap de echte locatie
+    // startpunt van de kaart tot de echte locatie bekend is (Wibautstraat 2-4)
     const startPosition = [52.3597, 4.9087];
+
+    // straatnaam opzoeken bij coördinaten (OpenStreetMap Nominatim)
+    async function getStreetName(lat, lng) {
+        try {
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+            const data = await response.json();
+            const { road, house_number } = data.address;
+            address = house_number ? `${road} ${house_number}` : road ?? data.display_name;
+        } catch {
+            address = "Street name not found";
+        }
+    }
 
     // vervang de svg door de inhoud van marker.svg
     const markerSvg = `
@@ -36,10 +49,23 @@
                 iconAnchor: [16, 40]  // punt van de pin: midden onderaan
             });
 
-            L.marker(startPosition, {
+            const marker = L.marker(startPosition, {
                 icon: pinIcon,
                 title: "Jouw locatie"
             }).addTo(map);
+
+            // echte locatie één keer ophalen (browser vraagt eerst om toestemming)
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    marker.setLatLng([latitude, longitude]);
+                    map.setView([latitude, longitude], 17);
+                    getStreetName(latitude, longitude);
+                },
+                () => {
+                    address = "Location not available";
+                }
+            );
         });
 
         // map opruimen als je de pagina verlaat
@@ -72,7 +98,7 @@
                 <path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="2" />
                 <circle cx="12" cy="10" r="2.5" fill="currentColor" />
             </svg>
-            Now: Wibautstraat 2-4
+            Now: {address}
         </p>
     </article>
 
