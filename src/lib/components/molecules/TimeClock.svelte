@@ -2,6 +2,7 @@
     import { enhance } from "$app/forms";
     import Button from "$lib/components/atoms/Button.svelte";
     import StatusBadge from "$lib/components/atoms/StatusBadge.svelte";
+    import ErrorMessage from "$lib/components/atoms/ErrorMessage.svelte";
 
     // clockedInAt: ISO time of the running clock-in (from load)
     // result: { clockedInAt, clockedOutAt } after clocking out, or { error } when an action failed (from the form action)
@@ -187,8 +188,7 @@
     {/if}
 
     {#if errorMessage}
-        <!-- role="alert": the error is announced right away, also when focus stays on the button -->
-        <p class="error" role="alert">{errorMessage}</p>
+        <ErrorMessage>{errorMessage}</ErrorMessage>
     {/if}
 
     <!-- One form for both actions: the button stays the same element, so keyboard focus stays on it -->
@@ -220,7 +220,7 @@
         text-align: left;
         padding: var(--space-md);
 
-        > p:not(.live-time, .since, .now, .error) {
+        > p:not(.live-time, .since, .now) {
             color: var(--color-muted);
         }
 
@@ -302,42 +302,6 @@
                 font-size: 1.25rem;
                 font-weight: 600;
                 font-variant-numeric: tabular-nums;
-            }
-        }
-
-        /* Error: colour + icon + text, so it does not rely on colour alone */
-        .error {
-            display: flex;
-            align-items: flex-start;
-            gap: var(--space-sm);
-            inline-size: 100%;
-            margin-block-start: var(--space-sm);
-            padding: var(--space-sm) var(--space-md);
-            border-inline-start: 4px solid var(--alert-color);
-            border-radius: 0.5rem;
-            font-size: 0.9375rem;
-            line-height: 1.4;
-            text-align: start;
-            background-color: color-mix(
-                in srgb,
-                var(--alert-color) 12%,
-                transparent
-            );
-
-            &::before {
-                content: "!";
-                /* Progressive enhancement: hide the decorative icon from screen readers */
-                content: "!" / "";
-                flex-shrink: 0;
-                display: grid;
-                place-items: center;
-                inline-size: 1.25rem;
-                aspect-ratio: 1;
-                border-radius: 50%;
-                font-weight: 700;
-                font-size: 0.8125rem;
-                color: var(--color-background-card);
-                background-color: var(--alert-color);
             }
         }
 
