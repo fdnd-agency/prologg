@@ -83,19 +83,9 @@
 <section class="location-log">
     <div class="map" bind:this={mapElement}></div>
 
-    <header class="topbar">
-        <h1>Locationlog</h1>
-        <button type="button" class="icon-button" title="Hide location">
-            <svg viewBox="0 0 24 24" width="22" height="22">
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" />
-                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
-            </svg>
-        </button>
-    </header>
-
     <article class="status">
         <time datetime="2026-11-10T08:01">Monday 10 November 08:01</time>
-        <h2>Enable location</h2>
+        <h1>Enable location</h1>
         <p>
             <svg viewBox="0 0 24 24" width="14" height="14">
                 <path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="2" />
@@ -110,7 +100,7 @@
 
     <div class="start">
         <button type="button">Start</button>
-        <p>Start to log every 5 minutes</p>
+        <p>Logs every <strong>5 minutes</strong></p>
     </div>
 </section>
 
@@ -119,50 +109,15 @@
         position: relative;
         min-height: 100dvh;
         display: grid;
-        grid-template-rows: auto auto 1fr;
+        grid-template-rows: auto 1fr;
         gap: var(--space-md);
-<<<<<<< Updated upstream:src/routes/(app)/evidence/location/track/+page.svelte
         padding-top: calc(var(--top-nav-space) + var(--space-md));    }
-=======
-        padding-bottom: var(--space-xl);
-    }
->>>>>>> Stashed changes:src/routes/(app)/location-log/+page.svelte
 
     .map {
         position: absolute;
         inset: 0;
         z-index: -1;
         background-color: var(--color-background-dark); /* zichtbaar zolang de kaart niet geladen is */
-    }
-
-    .topbar {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: center;
-        padding: var(--space-sm) var(--space-md);
-        background-color: var(--background-color-secondary);
-
-        h1 {
-            grid-column: 2;
-            font-size: var(--font-size-body);
-        }
-    }
-
-    .icon-button {
-        justify-self: end;
-        display: grid;
-        place-items: center;
-        min-inline-size: 2.75rem;
-        min-block-size: 2.75rem;
-        border: none;
-        background: transparent;
-        color: var(--color-text-primary);
-        cursor: pointer;
-
-        &:focus-visible {
-            outline: 3px solid var(--color-background-accent);
-            outline-offset: 3px;
-        }
     }
 
     .status {
@@ -182,7 +137,10 @@
             margin-inline: var(--space-lg);
         }
 
-        h2 {
+        h1 {
+            margin-block: 0.5rem;
+            font-size: clamp(1.5rem, 1.2955rem + 0.9091vw, 2rem);
+            line-height: 0.95;
             color: inherit;
         }
 
@@ -200,7 +158,7 @@
     }
 
     .start {
-        padding-bottom: var(--space-xxl); /* tijdelijke ruimte voor de bottomnav */
+        padding-bottom: var(--nav-space);
         align-self: end;
         justify-self: center;
         display: grid;
@@ -208,13 +166,12 @@
         gap: var(--space-sm);
 
         button {
-            inline-size: 6rem;
+            inline-size: var(--action-button-size);
+            font-size: 1.04rem;
             aspect-ratio: 1;
             border: 4px solid var(--white);
             border-radius: 50%;
-            background: linear-gradient( 90deg,
-                rgba(169, 54, 41, 1) 0%,
-                rgba(253, 115, 97, 1) 100%);
+            background:  var(--gradient-record);
             font-family: var(--font-heading);
             font-weight: 700;
             text-transform: uppercase;
@@ -223,8 +180,9 @@
             color: var(--white);
 
             @media (min-width: 768px) {
-                inline-size: 7.5rem;
+                inline-size: 7rem;
                 font-size: 1.25rem;
+                transition: .3s ease-in-out;
             }
 
             &:active {
@@ -238,12 +196,16 @@
         }
 
         p {
-            padding: var(--space-xs) var(--space-md);
+            padding: var(--space-sm) var(--space-md);
             border-radius: 999px;
             background-color: var(--color-background-button-light);
             color: var(--text-color-button);
-            font-size: 0.8rem;
+            font-size: .9rem;
             filter: var(--filter-shadow-card-sm);
+
+            strong {
+                font-size: 1rem;
+            }
         }
     }
 </style>
