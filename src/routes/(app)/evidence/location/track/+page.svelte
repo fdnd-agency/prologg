@@ -111,8 +111,7 @@
         display: grid;
         grid-template-rows: auto 1fr;
         gap: var(--space-md);
-        padding-block: var(--space-md);
-    }
+        padding-top: calc(var(--top-nav-space) + var(--space-md));    }
 
     .map {
         position: absolute;
