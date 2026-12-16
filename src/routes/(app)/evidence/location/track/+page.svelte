@@ -5,6 +5,7 @@
     let mapElement;
     let map;
     let address = $state("");
+    let now = $state(null); // huidige datum en tijd, wordt gezet in onMount
 
     // startpunt van de kaart tot de echte locatie bekend is (Wibautstraat 2-4)
     const startPosition = [52.3597, 4.9087];
@@ -31,6 +32,7 @@
     onMount(() => {
         // pas tonen als JavaScript werkt, anders blijft "Searching…" staan
         address = "Searching…";
+        now = new Date();
 
         // leaflet gebruikt `window`, dus pas in de browser laden (niet op de server)
         import("leaflet").then(({ default: L }) => {
@@ -84,7 +86,12 @@
     <div class="map" bind:this={mapElement}></div>
 
     <article class="status">
-        <time datetime="2026-11-10T08:01">Monday 10 November 08:01</time>
+        {#if now}
+            <time datetime={now.toISOString()}>
+                {now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+                {now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+            </time>
+        {/if}
         <h1>Enable location</h1>
         <p>
             <svg viewBox="0 0 24 24" width="14" height="14">
@@ -111,7 +118,8 @@
         display: grid;
         grid-template-rows: auto 1fr;
         gap: var(--space-md);
-        padding-top: calc(var(--top-nav-space) + var(--space-md));    }
+        padding-top: calc(var(--top-nav-space) + var(--space-md));
+    }
 
     .map {
         position: absolute;
