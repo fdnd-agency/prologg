@@ -54,6 +54,7 @@
     color-scheme: light dark;
 
     /* Colors (niet direct gebruiken in componenten) */
+    --color-navy: hsl(232 47% 24%); /* #202859 uit figma */
     --color-navy-darkest: hsl(212 76% 5%);
     --color-navy-dark: hsl(212 76% 10%);
     --color-blue-light: hsl(213 78% 79%);
@@ -77,6 +78,7 @@
     --color-background-dark: hsl(0 0% 0%);
     --color-background-card: var(--white);
     --color-background-card-alt: var(--background-color-primary);
+    --color-background-card-dark: var(--color-navy);
     --color-background-button: var(--color-green);
     --color-background-button-alt: var(--background-color-primary);
     --color-background-button-light: var(--white);
@@ -87,6 +89,7 @@
     --text-color-accent: hsl(240 6% 29%);
     --text-color-button: var(--color-navy-darkest);
     --text-color-big: var(--color-navy-darkest);
+    --color-muted: color-mix(in srgb, currentColor 65%, transparent);
 
     --card-text: var(--text-color-primary);
 
@@ -121,7 +124,15 @@
     --space-sm: 0.5rem;
     --space-xs: 0.25rem;
 
+    /* ruimte onderin voor de vaste navigatie */
+    --nav-space: 7rem;
+    --top-nav-space: 4rem;
+
     --radius-card: 12px;
+
+    /* ACTION BUTTONS (opnemen, start tracking) */
+    --action-button-size: 5.5rem;
+    --icon-size: 1.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -131,6 +142,7 @@
         --color-background-accent: var(--color-blue-light);
         --color-background-card: var(--color-navy-darkest);
         --color-background-card-alt: var(--color-navy-dark);
+        --color-background-card-dark: var(--background-color-secondary);
         --color-background-button: var(--color-green-light);
         --color-background-button-alt: var(--white);
 
