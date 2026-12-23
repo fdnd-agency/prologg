@@ -32,13 +32,27 @@ hero:
 why:
   subtitle: "Waarom"
   title: "Uitbuiting of intimidatie is vaak moeilijk te bewijzen."
+  more: "Meer info"
+  close: "Sluit artikel"
   reasons:
     - title: "Geen papieren spoor"
       description: "Soms is er geen contract, geen bon of betalingsbewijs."
+      article:
+        label: "Artikel 7:610a BW"
+        summary: "Werkt iemand drie maanden lang wekelijks, of minstens twintig uur per maand, tegen betaling voor een ander? Dan wordt vermoed dat er een arbeidsovereenkomst is. Een contract op papier is dus niet nodig, maar dat werk moet wel aangetoond worden."
+        href: "https://wetten.overheid.nl/jci1.3:c:BWBR0005290&boek=7&titeldeel=10&afdeling=1&artikel=610a"
     - title: "Volledige afhankelijkheid"
       description: "Zonder vastlegging staat het verhaal van je cliënt tegenover dat van de ander."
+      article:
+        label: "Artikel 273f Sr"
+        summary: "Mensenhandel is strafbaar. Daaronder valt misbruik maken van iemands kwetsbare positie om die persoon uit te buiten, bijvoorbeeld als werk, woning en vervoer van dezelfde werkgever afhangen."
+        href: "https://wetten.overheid.nl/jci1.3:c:BWBR0001854&boek=2&titeldeel=XVIII&artikel=273f"
     - title: "Achteraf is het te laat"
       description: "Wat niet op het moment zelf is vastgelegd, is later nauwelijks te reconstrueren."
+      article:
+        label: "Artikel 150 Rv"
+        summary: "Wie stelt, bewijst. De partij die zich op een feit beroept, moet dat feit ook bewijzen. Zonder vastgelegd bewijs staat je cliënt daardoor zwak."
+        href: "https://wetten.overheid.nl/jci1.3:c:BWBR0001827&boek=1&titeldeel=2&afdeling=9&paragraaf=1&artikel=150"
 
 preview:
   subtitle: "Oplossing in de praktijk"

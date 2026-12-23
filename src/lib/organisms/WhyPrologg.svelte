@@ -1,7 +1,8 @@
 <script>
-	let { subtitle, title, reasons = [] } = $props();
+	let { subtitle, title, reasons = [], more, close } = $props();
 
 	import SectionTitle from "$lib/molecules/SectionTitle.svelte";
+	import LawArticle from "$lib/molecules/LawArticle.svelte";
 </script>
 
 <section id="waarom-prologg" class="why-section">
@@ -11,9 +12,14 @@
 		</header>
 
 		<dl class="why-reasons">
-			{#each reasons as { title, description } (title)}
+			{#each reasons as { title, description, article } (title)}
 				<dt>{title}</dt>
-				<dd>{description}</dd>
+				<dd>
+					<p>{description}</p>
+					{#if article}
+						<LawArticle {...article} {more} {close} />
+					{/if}
+				</dd>
 			{/each}
 		</dl>
 	</div>

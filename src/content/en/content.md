@@ -34,13 +34,27 @@ hero:
 why:
   subtitle: "Why"
   title: "Labour exploitation is hard to prove."
+  more: "More info"
+  close: "Close article"
   reasons:
     - title: "No paperwork"
       description: "Sometimes there is no contract and wages are paid in cash."
+      article:
+        label: "Article 7:610a BW"
+        summary: "If someone works for another person for pay every week for three months, or at least twenty hours a month, an employment contract is presumed. A written contract is not required, but the work itself has to be shown."
+        href: "https://wetten.overheid.nl/jci1.3:c:BWBR0005290&boek=7&titeldeel=10&afdeling=1&artikel=610a"
     - title: "Total dependence"
       description: "The employer is also the landlord and arranges the transport."
+      article:
+        label: "Article 273f Sr"
+        summary: "Human trafficking is a criminal offence. This includes abusing someone's vulnerable position to exploit them, for example when work, housing and transport all depend on the same employer."
+        href: "https://wetten.overheid.nl/jci1.3:c:BWBR0001854&boek=2&titeldeel=XVIII&artikel=273f"
     - title: "Evidence disappears"
       description: "Loose photos and chat messages with no provable origin are easy to challenge."
+      article:
+        label: "Article 150 Rv"
+        summary: "Whoever makes a claim must prove it. The party relying on a fact carries the burden of proof, so without recorded evidence your client's case is weak."
+        href: "https://wetten.overheid.nl/jci1.3:c:BWBR0001827&boek=1&titeldeel=2&afdeling=9&paragraaf=1&artikel=150"
 
 preview:
   subtitle: "The solution in practice"
