@@ -129,6 +129,8 @@
         // extensie uit het type halen, bv. audio/webm;codecs=opus -> webm
         const extension = audioBlob.type.split(/[/;]/)[1] || "webm";
         formData.set("audio", audioBlob, `voice-memo.${extension}`);
+        // lengte in seconden, voor het overzicht
+        formData.set("duration", String(elapsed));
 
         return async ({ result }) => {
             if (result.type === "success") {
@@ -187,7 +189,7 @@
     {/if}
 
     {#if status === "saved"}
-        <p>Your recording is saved.</p>
+        <p>Your recording is saved. <a href="/evidence/voicememo">View all voice memos</a></p>
     {:else}
         <p>Not saved yet: your recording is gone when you leave this page.</p>
     {/if}

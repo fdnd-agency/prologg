@@ -22,6 +22,8 @@ export const actions = {
             name: audio.name,
             type: audio.type,
             size: audio.size,
+            // komt van de client, dus alleen een heel getal van 0 of meer
+            duration: Math.max(0, Math.round(Number(formData.get('duration')) || 0)),
             data: await audio.arrayBuffer(),
             createdAt: new Date().toISOString()
         });
